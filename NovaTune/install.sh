@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-if [[ "\${EUID}" -ne 0 ]]; then
+if [[ "${EUID}" -ne 0 ]]; then
   echo "Run this script as root: sudo bash install.sh"
   exit 1
 fi
 
-SCRIPT_DIR="$(cd "$(dirname "\${BASH_SOURCE[0]}")" && pwd)"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 APP_DIR="/opt/novatune"
 SOURCE_DIR="$SCRIPT_DIR"
 TMP_SOURCE=""
@@ -57,7 +57,7 @@ if [[ ! -f "$APP_DIR/.env" ]]; then
   fi
 
   read -rp "Admin username [owner]: " ADMIN_USERNAME
-  ADMIN_USERNAME="\${ADMIN_USERNAME:-owner}"
+  ADMIN_USERNAME="${ADMIN_USERNAME:-owner}"
   if [[ ! "$ADMIN_USERNAME" =~ ^[A-Za-z0-9_]{3,24}$ ]]; then
     echo "Username must be 3-24 characters: letters, numbers, or underscore."
     exit 1
@@ -180,7 +180,7 @@ elif [[ -n "$DOMAIN" ]]; then
 else
   echo "Website: http://$PUBLIC_IP"
 fi
-echo "Admin username: \${ADMIN_USERNAME:-kept from existing .env}"
+echo "Admin username: ${ADMIN_USERNAME:-kept from existing .env}"
 if [[ -n "$ADMIN_PASSWORD" ]]; then
   echo "Admin email: $ADMIN_EMAIL"
   echo "Admin password (save it now): $ADMIN_PASSWORD"
