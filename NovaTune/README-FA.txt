@@ -19,14 +19,20 @@ NOVA TUNE — راهنمای نصب روی Ubuntu 22.04
 - SQLite برای اطلاعات و ذخیره فایل‌ها روی دیسک VPS
 - اجرای دائمی با systemd و Nginx
 
-نصب سریع
---------
-۱) فایل ZIP را روی VPS آپلود و Extract کن. برای مثال:
-   sudo apt update && sudo apt install -y unzip
-   unzip NovaTune.zip
-   cd NovaTune
+نصب مستقیم از GitHub روی VPS
+-----------------------------
+این روش ساده‌تر است و نیازی به دانلود دستی فایل ZIP ندارد:
 
-۲) نصب را اجرا کن:
+۱) در ترمینال VPS این دستورات را اجرا کن:
+   sudo apt update
+   sudo apt install -y git
+   git clone https://github.com/irArminAr/Ar.git
+   cd Ar/NovaTune
+   sudo bash install.sh
+
+۲) اسکریپت نصب، فایل اصلی سایت را از بسته داخل Repository استخراج و نصب می‌کند؛ سپس ایمیل و نام کاربری مدیر را می‌پرسد و رمز عبور تصادفی می‌سازد.
+
+اگر قبلاً ZIP را دانلود کرده‌ای، می‌توانی آن را هم روی VPS Extract کنی و از پوشه NovaTune دستور زیر را اجرا کنی:
    sudo bash install.sh
 
 ۳) اسکریپت ایمیل مدیر را می‌پرسد و یک رمز تصادفی قوی می‌سازد. رمز را همان لحظه ذخیره کن؛ در پایان نصب یک‌بار نمایش داده می‌شود.
