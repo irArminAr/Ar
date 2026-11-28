@@ -1,36 +1,73 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-if [[ "${EUID}" -ne 0 ]]; then
+if [[ "\${EUID}" -ne 0 ]]; then
   echo "Run this script as root: sudo bash install.sh"
   exit 1
 fi
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SCRIPT_DIR="$(cd "$(dirname "\${BASH_SOURCE[0]}")" && pwd)"
 APP_DIR="/opt/novatune"
+SOURCE_DIR="$SCRIPT_DIR"
+TMP_SOURCE=""
+
+cleanup() {
+  if [[ -n "$TMP_SOURCE" && -d "$TMP_SOURCE" ]]; then
+    rm -rf "$TMP_SOURCE"
+  fi
+}
+trap cleanup EXIT
+
+# A GitHub checkout stores the source package beside this installer.
+# Verify the archive before extracting any application files.
+if [[ -f "$SCRIPT_DIR/source-code.tar.xz" ]]; then
+  EXPECTED_SHA="8f1fcde741aed77383dcf0aa8ad04a722d8343d373ae63c455b6695bf3b72f73"
+  ACTUAL_SHA="$(sha256sum "$SCRIPT_DIR/source-code.tar.xz" | awk '{print $1}')"
+  if [[ "$ACTUAL_SHA" != "$EXPECTED_SHA" ]]; then
+    echo "Source archive checksum mismatch. Re-download the repository and try again."
+    exit 1
+  fi
+  TMP_SOURCE="$(mktemp -d)"
+  tar -xJf "$SCRIPT_DIR/source-code.tar.xz" -C "$TMP_SOURCE"
+  SOURCE_DIR="$TMP_SOURCE"
+fi
+
+if [[ ! -f "$SOURCE_DIR/app.py" || ! -f "$SOURCE_DIR/requirements.txt" ]]; then
+  echo "Application source is missing. Run this installer from the NovaTune folder in the GitHub repository."
+  exit 1
+fi
 
 export DEBIAN_FRONTEND=noninteractive
 apt-get update
-apt-get install -y python3 python3-venv python3-pip nginx rsync openssl
+apt-get install -y python3 python3-venv python3-pip nginx rsync openssl xz-utils
+
 mkdir -p "$APP_DIR"
 rsync -a --delete \
   --exclude 'instance/' \
   --exclude '.venv/' \
   --exclude '.env' \
   --exclude '__pycache__/' \
-  "$SCRIPT_DIR/" "$APP_DIR/"
+  "$SOURCE_DIR/" "$APP_DIR/"
 
 if [[ ! -f "$APP_DIR/.env" ]]; then
   read -rp "Admin email address: " ADMIN_EMAIL
-  if [[ -z "$ADMIN_EMAIL" || "$ADMIN_EMAIL" != *"@"* ]]; then
+  if [[ -z "$ADMIN_EMAIL" || "$ADMIN_EMAIL" != *@*.* ]]; then
     echo "A valid admin email is required."
     exit 1
   fi
+
+  read -rp "Admin username [owner]: " ADMIN_USERNAME
+  ADMIN_USERNAME="\${ADMIN_USERNAME:-owner}"
+  if [[ ! "$ADMIN_USERNAME" =~ ^[A-Za-z0-9_]{3,24}$ ]]; then
+    echo "Username must be 3-24 characters: letters, numbers, or underscore."
+    exit 1
+  fi
+
   ADMIN_PASSWORD="$(openssl rand -hex 18)"
   SECRET_KEY="$(openssl rand -hex 32)"
   cat > "$APP_DIR/.env" <<ENV
 SECRET_KEY=$SECRET_KEY
-ADMIN_USERNAME=owner
+ADMIN_USERNAME=$ADMIN_USERNAME
 ADMIN_EMAIL=$ADMIN_EMAIL
 ADMIN_PASSWORD=$ADMIN_PASSWORD
 MAX_UPLOAD_MB=50
@@ -83,6 +120,7 @@ SERVER_NAME="_"
 if [[ -n "$DOMAIN" ]]; then
   SERVER_NAME="$DOMAIN"
 fi
+
 cat > /etc/nginx/sites-available/novatune <<NGINX
 server {
     listen 80;
@@ -105,9 +143,11 @@ server {
     add_header X-Frame-Options DENY always;
 }
 NGINX
+
 ln -sfn /etc/nginx/sites-available/novatune /etc/nginx/sites-enabled/novatune
 rm -f /etc/nginx/sites-enabled/default
 nginx -t
+
 systemctl daemon-reload
 systemctl enable novatune
 systemctl restart novatune
@@ -140,6 +180,7 @@ elif [[ -n "$DOMAIN" ]]; then
 else
   echo "Website: http://$PUBLIC_IP"
 fi
+echo "Admin username: \${ADMIN_USERNAME:-kept from existing .env}"
 if [[ -n "$ADMIN_PASSWORD" ]]; then
   echo "Admin email: $ADMIN_EMAIL"
   echo "Admin password (save it now): $ADMIN_PASSWORD"
