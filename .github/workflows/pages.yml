@@ -18,11 +18,10 @@ jobs:
   deploy:
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@v4
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
         with:
@@ -30,7 +29,7 @@ jobs:
       - name: Prepare static site
         run: |
           mkdir -p _site
-          cp index.html styles.css app.js config.js _site/
+          cp index.html styles.css folders.css config.js app.js app.bundle.gz.b64 _site/
           touch _site/.nojekyll
       - name: Upload site files
         uses: actions/upload-pages-artifact@v4

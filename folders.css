@@ -1,0 +1,23 @@
+/* NOVA TUNE community folders and account-free library UI */
+.folder-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:13px;padding:16px}
+.folder-card{position:relative;min-height:145px;border:1px solid var(--line);background:linear-gradient(145deg,#191f2a,#11151d);border-radius:14px;padding:17px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;transition:transform .18s,border-color .18s}
+.folder-card:hover{transform:translateY(-2px);border-color:#a6ce63aa}
+.folder-card .folder-symbol{font-size:29px;color:var(--lime);margin-bottom:12px}
+.folder-card strong{font-size:13px;overflow-wrap:anywhere}
+.folder-card small{font-size:9px;color:#8e98a8;margin-top:5px}
+.folder-card .folder-owner{position:absolute;right:13px;top:15px;font-size:8px;color:#85909f;text-transform:uppercase;letter-spacing:1px}
+.folder-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:16px 18px 8px}
+.folder-breadcrumbs{color:#919bab;font-size:10px;display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.folder-breadcrumbs button{border:0;background:none;color:var(--lime);padding:0;font:inherit;cursor:pointer}
+.folder-actions{display:flex;gap:8px;flex-wrap:wrap}
+.folder-inline-toggle{border:1px solid #ffffff20;background:#202633;color:#cbd2de;border-radius:8px;padding:9px 11px;font-size:9px;font-weight:800;letter-spacing:.5px}
+.folder-inline-toggle.active{border-color:#a6ce6377;color:var(--lime);background:#c8f16912}
+.auto-next-button{border:1px solid #ffffff20;background:#202633;color:#9da7b7;border-radius:8px;padding:7px 9px;font-size:8px;font-weight:800;letter-spacing:.6px;white-space:nowrap;cursor:pointer}
+.auto-next-button.active{border-color:#a6ce6377;color:var(--lime);background:#c8f16912}
+.folder-empty{padding:10px 16px 20px}
+.folder-row-actions{display:flex;gap:5px}
+.folder-row-actions button{border:1px solid var(--line);background:#202633;color:#cbd2de;padding:5px 7px;border-radius:6px;font-size:9px}
+.track-row .row-actions{display:flex;align-items:center;gap:5px}
+.track-row .row-add{border:1px solid var(--line);background:#202633;color:#cbd2de;border-radius:7px;padding:5px 8px;font-size:11px}
+.sidebar{overflow-y:auto;scrollbar-width:thin;scrollbar-color:#343b49 transparent}
+@media(max-width:760px){.top-create{display:none}.folder-toolbar{padding:13px 12px 6px}.folder-grid{grid-template-columns:repeat(auto-fill,minmax(145px,1fr));padding:12px}.auto-next-button{font-size:7px;padding:7px 6px}.player-extra{gap:6px}.player-extra .auto-next-button{max-width:83px;white-space:normal;line-height:1.15}.player-extra .volume-icon,.player-extra #volume{display:none}}
