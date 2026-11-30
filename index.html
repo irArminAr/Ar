@@ -3,11 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0b0b10">
-  <meta name="description" content="Ar Music — 57 live radio stations in one carefully designed listening space. Free, instant and no account required.">
-  <meta property="og:title" content="Ar Music — Radio for every side of you">
-  <meta property="og:description" content="Explore 57 radio stations and listen instantly. No account. No sign-up.">
-  <title>Ar Music — Live Radio</title>
+  <meta name="theme-color" content="#f3f0e9">
+  <meta name="description" content="Ar Music — discover 57 live radio stations, find your frequency and listen without limits.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Ar Music — Find your frequency">
+  <meta property="og:description" content="57 live stations. One place to find your sound.">
+  <title>Ar Music — Find your frequency</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -16,160 +17,200 @@
   <script defer src="./radio.js"></script>
 </head>
 <body>
-  <div class="ambient ambient-one" aria-hidden="true"></div>
-  <div class="ambient ambient-two" aria-hidden="true"></div>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <div class="paper-grain" aria-hidden="true"></div>
 
-  <div class="app-shell">
-    <aside class="sidebar" id="sidebar" aria-label="Main sidebar">
-      <a class="brand" href="#" aria-label="Ar Music home">
-        <span class="brand-mark">Ar<span>♪</span></span>
-        <span class="brand-lockup"><strong>Ar Music</strong><small>RADIO, REIMAGINED</small></span>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#top" aria-label="Ar Music home">
+        <span class="brand-mark"><span>AR</span><i></i></span>
+        <span class="brand-wordmark">AR<span>MUSIC</span></span>
       </a>
 
-      <div class="side-label">YOUR SPACE</div>
-      <nav class="primary-nav" aria-label="Main navigation">
-        <button class="nav-link active" data-nav="discover"><span class="nav-symbol">⌂</span><span>Discover</span><span class="nav-arrow">↗</span></button>
-        <button class="nav-link" data-nav="all"><span class="nav-symbol">▦</span><span>All stations</span><span class="nav-count">57</span></button>
-        <button class="nav-link" data-nav="favorites"><span class="nav-symbol">♡</span><span>Favorites</span><span class="nav-count" id="favorite-count">0</span></button>
+      <nav class="desktop-nav" id="desktop-nav" aria-label="Main navigation">
+        <button class="nav-link active" data-nav="discover" type="button">Discover</button>
+        <button class="nav-link" data-nav="all" type="button">Stations <span class="nav-mini-count">57</span></button>
+        <button class="nav-link" data-nav="favorites" type="button">Saved <span class="saved-count" id="favorite-count">0</span></button>
+        <a class="nav-link" href="#genres">Genres</a>
+        <a class="nav-link nav-advertise" href="#advertise">Advertise <span>↗</span></a>
       </nav>
 
-      <div class="sidebar-divider"></div>
-      <div class="side-label">BROWSE BY SOUND</div>
-      <nav class="genre-nav" id="genre-nav" aria-label="Radio genres">
-        <button class="genre-link" data-filter="Persian"><i class="genre-dot dot-violet"></i><span>Persian</span></button>
-        <button class="genre-link" data-filter="Rap & Hip-Hop"><i class="genre-dot dot-coral"></i><span>Rap &amp; Hip-Hop</span></button>
-        <button class="genre-link" data-filter="World"><i class="genre-dot dot-blue"></i><span>World</span></button>
-        <button class="genre-link" data-filter="Chill & Mix"><i class="genre-dot dot-mint"></i><span>Chill &amp; Mix</span></button>
-        <button class="genre-link" data-filter="Classics"><i class="genre-dot dot-gold"></i><span>Classics</span></button>
-        <button class="genre-link" data-filter="Regional"><i class="genre-dot dot-orange"></i><span>Regional</span></button>
-      </nav>
-
-      <div class="sidebar-note">
-        <div class="sidebar-note-top"><span class="note-live"><i></i> ALWAYS ON</span><span class="note-wave">≋</span></div>
-        <strong>Your sound, your moment.</strong>
-        <p>Good music is better when it is easy to find.</p>
-      </div>
-      <div class="sidebar-footer"><span>AR MUSIC</span><span>FREE TO LISTEN <i>●</i></span></div>
-    </aside>
-
-    <div class="mobile-scrim" id="mobile-scrim"></div>
-
-    <main class="main-content">
-      <header class="topbar">
-        <div class="topbar-start">
-          <button class="menu-button" id="menu-button" aria-label="Open navigation" aria-controls="sidebar">☰</button>
-          <div class="breadcrumbs"><span>AR MUSIC</span><b>/</b><strong>Discover</strong></div>
-        </div>
-        <label class="search-box">
-          <span class="search-symbol">⌕</span>
-          <input id="search-input" type="search" placeholder="Find a station or a sound..." autocomplete="off" aria-label="Search stations">
+      <div class="header-actions">
+        <label class="search-field">
+          <span aria-hidden="true">⌕</span>
+          <input id="search-input" type="search" placeholder="Search stations" autocomplete="off" aria-label="Search stations">
           <kbd>⌘ K</kbd>
         </label>
-        <button class="share-button" id="share-button" aria-label="Share Ar Music"><span>↗</span><b>Share</b></button>
-      </header>
-
-      <div class="page-content">
-        <section class="hero" aria-labelledby="hero-title">
-          <div class="hero-copy">
-            <div class="eyebrow"><span class="eyebrow-live"><i></i> LIVE RADIO</span><span class="eyebrow-divider"></span><span>57 STATIONS · ONE PLACE</span></div>
-            <h1 id="hero-title">A better way<br>to <em>listen.</em></h1>
-            <p>From Persian favorites to late-night discoveries. Find the sound that fits your moment, then let the music play.</p>
-            <div class="hero-actions">
-              <button class="primary-button" id="hero-play"><span class="play-glyph">▶</span> Play Welcome Radio <span class="button-arrow">↗</span></button>
-              <button class="secondary-button" id="explore-button">Explore stations <span>↓</span></button>
-            </div>
-            <div class="hero-metrics">
-              <div><strong>57</strong><span>LIVE STATIONS</span></div>
-              <i></i>
-              <div><strong>128</strong><span>KBPS AUDIO</span></div>
-              <i></i>
-              <div><strong>0</strong><span>ACCOUNTS NEEDED</span></div>
-            </div>
-          </div>
-
-          <div class="hero-art" aria-hidden="true">
-            <div class="orbit orbit-a"></div>
-            <div class="orbit orbit-b"></div>
-            <div class="record-shadow"></div>
-            <div class="record-disc">
-              <div class="record-rings"></div>
-              <div class="record-label"><span>Ar</span><small>MUSIC · FM</small></div>
-            </div>
-            <div class="signal signal-top"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-            <div class="signal signal-bottom"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-            <div class="floating-tag tag-one"><i></i> ON AIR, ALWAYS</div>
-            <div class="floating-tag tag-two">TUNE INTO YOU <b>✳</b></div>
-          </div>
-          <div class="hero-corner">EST. FOR EVERY LISTENER <span>—</span> VOL. 001</div>
-        </section>
-
-        <section class="quick-section" aria-labelledby="quick-title">
-          <div class="section-heading">
-            <div><div class="section-kicker">START SOMEWHERE</div><h2 id="quick-title">Your next sound<span>.</span></h2></div>
-            <span class="section-aside">A FEW GOOD PLACES TO BEGIN</span>
-          </div>
-          <div class="quick-grid" id="quick-grid"></div>
-        </section>
-
-        <section class="stations-section" id="stations-section" aria-labelledby="stations-title">
-          <div class="section-heading stations-heading">
-            <div><div class="section-kicker">THE COMPLETE LINEUP</div><h2 id="stations-title">Explore the stations<span>.</span></h2><p class="section-description">Pick a station. Press play. Stay awhile.</p></div>
-            <div class="results-pill"><span class="results-live-dot"></span><strong id="results-count">57 STATIONS</strong></div>
-          </div>
-
-          <div class="filter-row">
-            <div class="filter-chips" id="filter-chips" aria-label="Filter stations by genre">
-              <button class="filter-chip active" data-filter="All">All stations <span>57</span></button>
-              <button class="filter-chip" data-filter="Persian">Persian</button>
-              <button class="filter-chip" data-filter="Rap & Hip-Hop">Rap &amp; Hip-Hop</button>
-              <button class="filter-chip" data-filter="World">World</button>
-              <button class="filter-chip" data-filter="Chill & Mix">Chill &amp; Mix</button>
-              <button class="filter-chip" data-filter="Classics">Classics</button>
-              <button class="filter-chip" data-filter="Regional">Regional</button>
-            </div>
-          </div>
-
-          <div class="stations-grid" id="stations-grid"></div>
-          <div class="empty-state" id="empty-state" hidden>
-            <div class="empty-icon">⌕</div>
-            <h3>Nothing on this frequency</h3>
-            <p>Try another search or clear the filters.</p>
-            <button id="clear-filters">Show all stations</button>
-          </div>
-        </section>
-
-        <footer class="site-footer">
-          <a class="footer-brand" href="#"><span>Ar</span> Music</a>
-          <span>MADE FOR THE LOVE OF LISTENING.</span>
-          <span>© <span id="year"></span> AR MUSIC</span>
-        </footer>
+        <button class="round-action" id="share-button" type="button" aria-label="Share Ar Music" title="Share Ar Music">
+          <span aria-hidden="true">↗</span>
+        </button>
+        <button class="menu-button" id="menu-button" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu">
+          <span></span><span></span>
+        </button>
       </div>
-    </main>
-  </div>
+    </div>
 
-  <footer class="player-bar" id="player-bar" aria-label="Audio player">
+    <nav class="mobile-menu" id="mobile-menu" aria-label="Mobile navigation" hidden>
+      <button class="mobile-nav-link active" data-nav="discover" type="button">Discover</button>
+      <button class="mobile-nav-link" data-nav="all" type="button">All stations <span>57</span></button>
+      <button class="mobile-nav-link" data-nav="favorites" type="button">Saved stations <span id="mobile-favorite-count">0</span></button>
+      <a class="mobile-nav-link" href="#genres">Browse genres <span>↓</span></a>
+      <a class="mobile-nav-link" href="#advertise">Advertise with us <span>↗</span></a>
+    </nav>
+  </header>
+
+  <main id="main-content">
+    <section class="hero page-width" id="top" aria-labelledby="hero-title">
+      <div class="hero-copy reveal">
+        <div class="eyebrow"><span class="eyebrow-dot"></span> INDEPENDENT RADIO. INFINITE MOOD.</div>
+        <h1 id="hero-title">Find your<br><span>frequency.</span></h1>
+        <p>One tap from the sound you love. Explore Persian favorites, global discoveries and the tracks that make a moment yours.</p>
+        <div class="hero-actions">
+          <button class="button button-dark" id="hero-play" type="button"><span class="button-play">▶</span> Play the first note</button>
+          <a class="button button-outline" href="#stations-section">Explore stations <span>↘</span></a>
+        </div>
+        <div class="hero-footnote"><span class="pulse-dot"></span> FREE TO LISTEN <i></i> NO ACCOUNT NEEDED</div>
+      </div>
+
+      <div class="hero-art reveal" aria-label="Animated Ar Music sound visual">
+        <div class="art-topline"><span>AR / FM</span><span>LIVE SIGNAL <b></b></span></div>
+        <div class="art-watermark" aria-hidden="true">A</div>
+        <div class="art-orbit orbit-one" aria-hidden="true"></div>
+        <div class="art-orbit orbit-two" aria-hidden="true"></div>
+        <div class="sound-columns" aria-hidden="true">
+          <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+        </div>
+        <div class="art-core"><span>AR</span><small>YOUR FREQUENCY</small></div>
+        <div class="art-sticker sticker-live"><span></span> ON AIR</div>
+        <div class="art-sticker sticker-number">NO. <b>057</b></div>
+        <div class="art-bottomline"><span>TURN IT UP</span><span>EST. FOR EVERY LISTENER&nbsp; ✳</span></div>
+      </div>
+      <div class="hero-index" aria-hidden="true">01 — 57 / THE SOUND IS YOURS</div>
+    </section>
+
+    <section class="numbers-row page-width reveal" aria-label="Ar Music at a glance">
+      <div class="number-cell"><strong id="total-count">57</strong><span>LIVE STATIONS</span></div>
+      <div class="number-cell"><strong>06</strong><span>GENRE WORLDS</span></div>
+      <div class="number-cell"><strong>∞</strong><span>WAYS TO LISTEN</span></div>
+      <div class="numbers-note">PICK A STATION.<br>MAKE IT YOURS.</div>
+    </section>
+
+    <section class="billboard-wrap page-width reveal" aria-label="Featured advertising placement">
+      <div id="billboard-slot" class="billboard-slot"></div>
+    </section>
+
+    <section class="quick-section page-width" id="genres" aria-labelledby="quick-title">
+      <div class="section-topline reveal">
+        <div>
+          <div class="section-index">01 / START HERE</div>
+          <h2 id="quick-title">A good place<br>to <em>begin.</em></h2>
+        </div>
+        <p>Not sure what to play?<br>Try one of these listener favorites.</p>
+      </div>
+      <div class="quick-grid" id="quick-grid"></div>
+    </section>
+
+    <section class="stations-section page-width" id="stations-section" aria-labelledby="stations-title">
+      <div class="section-topline stations-topline reveal">
+        <div>
+          <div class="section-index">02 / THE FULL FREQUENCY</div>
+          <h2 id="stations-title">Your next<br><em>obsession.</em></h2>
+          <p class="section-intro">57 stations. Different worlds. No wrong choice.</p>
+        </div>
+        <div class="station-total"><span class="pulse-dot"></span><strong id="results-count">57 STATIONS</strong><small>ALL LIVE STREAMS</small></div>
+      </div>
+
+      <div class="station-tools reveal">
+        <div class="filter-label">FIND YOUR SOUND</div>
+        <div class="filter-chips" id="filter-chips" aria-label="Filter stations by genre">
+          <button class="filter-chip active" type="button" data-filter="All">All <span>57</span></button>
+          <button class="filter-chip" type="button" data-filter="Persian">Persian</button>
+          <button class="filter-chip" type="button" data-filter="Rap & Hip-Hop">Rap &amp; Hip-Hop</button>
+          <button class="filter-chip" type="button" data-filter="World">World</button>
+          <button class="filter-chip" type="button" data-filter="Chill & Mix">Chill &amp; Mix</button>
+          <button class="filter-chip" type="button" data-filter="Classics">Classics</button>
+          <button class="filter-chip" type="button" data-filter="Regional">Regional</button>
+        </div>
+      </div>
+
+      <div class="stations-grid" id="stations-grid"></div>
+
+      <div class="empty-state" id="empty-state" hidden>
+        <div class="empty-symbol">⌕</div>
+        <h3>No signal found.</h3>
+        <p>Try a different search or reset your filters.</p>
+        <button class="button button-dark" id="clear-filters" type="button">Show every station</button>
+      </div>
+    </section>
+
+    <section class="advertise-section page-width" id="advertise" aria-labelledby="advertise-title">
+      <div class="advertise-panel reveal">
+        <div class="advertise-copy">
+          <div class="section-index">03 / BRAND PARTNERSHIPS</div>
+          <h2 id="advertise-title">Make some<br><em>noise.</em></h2>
+          <p>Put your brand in the mix. Ar Music has flexible spaces for campaigns that deserve to be heard.</p>
+          <a class="button button-light" href="#billboard-slot">Explore the placements <span>↗</span></a>
+        </div>
+        <div class="ad-formats">
+          <article class="ad-format">
+            <span class="format-number">01</span>
+            <div><strong>Homepage billboard</strong><p>A high-impact banner where every visit begins.</p></div>
+            <span class="format-arrow">↗</span>
+          </article>
+          <article class="ad-format">
+            <span class="format-number">02</span>
+            <div><strong>In-feed feature</strong><p>A native placement among the stations.</p></div>
+            <span class="format-arrow">↗</span>
+          </article>
+          <article class="ad-format">
+            <span class="format-number">03</span>
+            <div><strong>Partner spotlight</strong><p>A dedicated moment for your campaign.</p></div>
+            <span class="format-arrow">↗</span>
+          </article>
+          <div class="ad-note">AD SPACES ARE MANAGED DIRECTLY BY AR MUSIC.</div>
+        </div>
+        <div class="advertise-stamp" aria-hidden="true">YOUR<br>BRAND<br><span>HERE</span></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer page-width">
+    <a class="footer-brand" href="#top"><span class="footer-brand-mark">AR</span><span>AR <b>MUSIC</b></span></a>
+    <p>GOOD SOUND. GOOD COMPANY.</p>
+    <a class="back-top" href="#top">BACK TO TOP ↑</a>
+    <span class="copyright">© <span id="year"></span> AR MUSIC</span>
+  </footer>
+
+  <div class="player-bar" id="player-bar" aria-label="Audio player">
     <div class="player-current">
-      <div class="player-art tone-chill" id="player-art"><span>♫</span></div>
-      <div class="player-track-text"><strong id="player-title">Choose your station</strong><span id="player-subtitle">Your next favorite sound is waiting</span></div>
-      <button class="player-favorite" id="current-favorite" title="Add to favorites" aria-label="Add current station to favorites">♡</button>
+      <div class="player-art tone-chill" id="player-art"><span>AR</span></div>
+      <div class="player-track-text">
+        <strong id="player-title">Choose your station</strong>
+        <span id="player-subtitle">Your next favorite sound is waiting</span>
+      </div>
+      <button class="player-favorite" id="current-favorite" type="button" title="Save station" aria-label="Save current station">♡</button>
     </div>
 
     <div class="player-center">
       <div class="player-controls">
-        <button class="control-button" id="previous-button" title="Previous station" aria-label="Previous station">|◀</button>
-        <button class="main-play-button" id="play-button" title="Play" aria-label="Play">▶</button>
-        <button class="control-button" id="next-button" title="Next station" aria-label="Next station">▶|</button>
+        <button class="control-button" id="previous-button" type="button" title="Previous station" aria-label="Previous station">|◀</button>
+        <button class="main-play-button" id="play-button" type="button" title="Play" aria-label="Play">▶</button>
+        <button class="control-button" id="next-button" type="button" title="Next station" aria-label="Next station">▶|</button>
       </div>
-      <div class="live-trackline"><span class="live-badge"><i></i> LIVE</span><div class="player-equalizer" id="player-equalizer"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span id="stream-status">READY WHEN YOU ARE</span></div>
+      <div class="player-live-line">
+        <span class="live-label"><i></i> LIVE</span>
+        <div class="player-equalizer" id="player-equalizer" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <span class="stream-status" id="stream-status">READY WHEN YOU ARE</span>
+      </div>
     </div>
 
     <div class="player-extra">
-      <button class="volume-button" id="mute-button" title="Mute" aria-label="Mute">◖</button>
+      <button class="volume-button" id="mute-button" type="button" title="Mute" aria-label="Mute">◖</button>
       <input id="volume-slider" type="range" min="0" max="1" step="0.01" value="0.8" aria-label="Volume">
-      <button class="copy-button" id="copy-button" title="Copy stream link" aria-label="Copy stream link">⧉</button>
+      <button class="copy-button" id="copy-button" type="button" title="Copy stream link" aria-label="Copy stream link">⧉</button>
     </div>
     <audio id="radio-audio" preload="none"></audio>
-  </footer>
+  </div>
 
   <div class="toast-region" id="toast-region" aria-live="polite"></div>
 </body>
