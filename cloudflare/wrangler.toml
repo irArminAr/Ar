@@ -1,0 +1,4 @@
+name = "nova-radio-stream"
+main = "radio-worker.js"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["allow_custom_ports"]
