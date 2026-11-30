@@ -1,0 +1,56 @@
+name: Package Ar Music for InfinityFree
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "radio.css"
+      - "radio.js"
+      - "radio-config.js"
+      - ".github/workflows/package-infinityfree.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Ar Music
+        uses: actions/checkout@v4
+
+      - name: Prepare upload instructions
+        run: |
+          cat > UPLOAD-INSTRUCTIONS.txt <<'EOF'
+          AR MUSIC - INFINITYFREE UPLOAD
+
+          1. Open File Manager and enter htdocs.
+          2. Upload these four files directly into htdocs:
+             - index.html
+             - radio.css
+             - radio.js
+             - radio-config.js
+          3. Make sure index.html is directly inside htdocs, not inside
+             another nested folder.
+          4. The stream bridge URL is already configured in radio-config.js.
+             The bridge remains hosted separately on Railway for now.
+          5. Do not upload the bridge/ or cloudflare/ source folders to
+             InfinityFree. This is static website hosting.
+
+          No Python, Node.js, Bun, database, or installation is required
+          to host these four website files.
+          EOF
+
+      - name: Create upload ZIP
+        run: |
+          zip -j Ar-Music-InfinityFree.zip index.html radio.css radio.js radio-config.js UPLOAD-INSTRUCTIONS.txt
+          unzip -l Ar-Music-InfinityFree.zip
+
+      - name: Upload ZIP artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Ar-Music-InfinityFree
+          path: Ar-Music-InfinityFree.zip
+          if-no-files-found: error
+          retention-days: 7
