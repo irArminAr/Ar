@@ -1,28 +1,41 @@
 # NOVA RADIO
 
-A free, account-free web radio player featuring 57 Icecast radio stations. Visitors can browse, search, filter by genre, save favorites in their own browser, and play a station with one click.
+A free, account-free web radio player featuring 57 stations. The player stays on the page and plays through its persistent HTML audio player; it does not navigate visitors to the raw MP3 URL.
 
 ## Website
 
-- **NOVA RADIO:** https://irarminar.github.io/Ar/
-- **Previous NOVA TUNE shared music library:** https://irarminar.github.io/Ar/novatune/
+- NOVA RADIO: https://irarminar.github.io/Ar/
+- Previous NOVA TUNE library: https://irarminar.github.io/Ar/novatune/
 
 ## Features
 
-- 57 radio stations with direct Icecast MP3 stream URLs.
-- Responsive layout for desktop, tablet and mobile.
-- Search by station name or genre.
-- Genre filters for Persian, Rap & Hip-Hop, World, Chill & Mix, Classics and Regional.
-- Local favorites (saved only in the visitor's browser; no account or registration).
-- Persistent player controls: play/pause, previous/next station, volume and copy stream URL.
-- No registration, login or database required for NOVA RADIO.
+- 57 Icecast MP3 stations.
+- Inline persistent audio player; choosing a station changes the player's source without navigating away.
+- Search, genre filters, local favorites, previous/next, volume and copy stream URL.
+- No login, registration, database or user account.
 
-## Stream server note
+## Important: HTTPS stream bridge
 
-The supplied Icecast stream URLs use plain HTTP at `46.38.138.69:9000`. GitHub Pages serves this site over HTTPS. Browsers may block or upgrade insecure HTTP audio requests on an HTTPS page. For reliable playback in all browsers, the Icecast server must also provide HTTPS, or an HTTPS reverse proxy must be configured in front of it. The site reports stream errors instead of pretending a station is playing.
+The original Icecast streams use plain HTTP at `46.38.138.69:9000`, while GitHub Pages is HTTPS. Modern Chrome upgrades HTTP audio requests from secure pages to HTTPS; if the origin does not serve HTTPS, playback fails. See the MDN mixed-content guidance: https://developer.mozilla.org/en-US/docs/Web/Security/Defenses/Mixed_content
 
-## Deployment
+A Cloudflare Worker is included at `cloudflare/radio-worker.js`. It provides an HTTPS URL and forwards only the 57 known mount points to the Icecast origin. It streams the response body directly without buffering it.
 
-A GitHub Actions workflow publishes the radio player at the repository root and preserves the previous NOVA TUNE application under `/novatune/`. Every push to `main` triggers deployment.
+### One-time Worker setup
 
-NOVA RADIO is a static site: there is no user registration, login, database or server-side account system.
+1. Open Cloudflare Dashboard > Workers & Pages and create a Worker.
+2. Open the Worker editor and replace its starter code with the full contents of `cloudflare/radio-worker.js`.
+3. Deploy the Worker. Copy its public HTTPS URL, for example `https://nova-radio-stream.<your-account>.workers.dev`.
+4. Open `radio-config.js` in this repository and set `STREAM_PROXY_BASE` to that URL (without a trailing slash).
+5. Commit the change. GitHub Pages redeploys the site.
+
+After this one-time setup, clicking a station plays it in the bottom player and the page remains open.
+
+The Worker does not store or record audio. It forwards the live stream. Cloudflare documents streaming response bodies and unlimited HTTP-triggered request duration while a client remains connected:
+https://developers.cloudflare.com/workers/runtime-apis/streams/
+https://developers.cloudflare.com/workers/platform/limits/
+
+## Notes
+
+- The Icecast service itself must be running and reachable from Cloudflare for any station to play.
+- The Worker is an HTTPS bridge, not an audio source; if the Icecast origin is down, it cannot create audio.
+- Upload only audio you own or have permission to publish.
