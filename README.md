@@ -16,11 +16,13 @@ A free, account-free web radio player featuring 57 stations. The player stays on
 
 ## HTTPS stream bridge — deployed
 
-The original Icecast streams use plain HTTP at `46.38.138.69:9000`, while GitHub Pages is HTTPS. Chrome can block or upgrade an insecure audio request on a secure page. The site now uses a live Railway HTTPS bridge:
+The original Icecast streams use plain HTTP at `46.38.138.69:9000`, while GitHub Pages is HTTPS. The site uses a Railway HTTPS bridge:
 
 `https://nova-radio-https-stream-bridge-production.up.railway.app`
 
 The bridge forwards only the 57 known mount points to the original Icecast server. It streams audio directly without buffering or saving it.
+
+The bridge explicitly requests `Icy-MetaData: 0` from Icecast. This prevents ICY metadata blocks from being interleaved into the MP3 bytes delivered to the browser's native HTML audio player.
 
 ### Health checks
 
@@ -29,13 +31,13 @@ The bridge forwards only the 57 known mount points to the original Icecast serve
 - `/__check/Welcome.mp3` — checks the Welcome stream.
 - `/__check/RadioJavan.mp3` — checks Radio Javan.
 
-GitHub Actions runs these checks after each Pages deployment. A successful Pages deploy and a successful audio-origin check are reported separately by that workflow.
+GitHub Actions checks the bridge and the actual proxied audio response before publishing the site. It verifies the HTTP status, audio content type, CORS header, and that actual stream bytes can be read.
 
 ## Deployment
 
 - The bridge runs as a Railway Bun HTTP service.
 - The static radio page is deployed through GitHub Pages.
-- `radio-config.js` contains the public HTTPS bridge address.
+- `radio-config.js` contains the public HTTPS bridge address and is copied into the published Pages artifact.
 - The former Cloudflare Worker files under `cloudflare/` are retained as an unused alternative; Cloudflare setup is not required for the current site.
 
 ## Notes
