@@ -91,6 +91,7 @@
   let searchTerm = "";
   let isLoading = false;
   let warningShown = false;
+  let playAttemptId = 0;
   let favorites = new Set();
 
   try {
@@ -190,9 +191,11 @@
 
   async function playStation(station) {
     if (!station) return;
+    const attemptId = ++playAttemptId;
+
     if (!station.url) {
-      toast("This site is HTTPS, but the radio server only provides HTTP streams. The in-page player is ready; connect the HTTPS stream bridge first. See the Cloudflare Worker setup in README.md.", "warn");
-      streamStatus.textContent = "HTTPS STREAM BRIDGE REQUIRED";
+      toast("The secure radio bridge URL was not loaded. Refresh the page with Ctrl + F5 and try again.", "warn");
+      streamStatus.textContent = "HTTPS BRIDGE NOT LOADED";
       return;
     }
     if (currentStation && currentStation.id === station.id && !audio.paused) {
@@ -201,6 +204,7 @@
       updatePlaybackUI();
       return;
     }
+
     const changed = !currentStation || currentStation.id !== station.id;
     currentStation = station;
     if (changed) {
@@ -209,23 +213,32 @@
       audio.load();
       updatePlayer();
     }
+
     isLoading = true;
     streamStatus.textContent = "CONNECTING…";
     updatePlaybackUI();
-    if (station.url.startsWith("http://") && !warningShown) {
-      warningShown = true;
-      toast("This page is being served over HTTPS while this stream is HTTP. Chrome may upgrade the audio request and fail if the stream host has no HTTPS endpoint.", "warn");
-    }
+
     try {
       await audio.play();
+
+      // A newer station selection may have cancelled this attempt.
+      if (attemptId !== playAttemptId || !currentStation || currentStation.id !== station.id) return;
+
       isLoading = false;
       streamStatus.textContent = "ON AIR · " + station.name.toUpperCase();
       updatePlaybackUI();
     } catch (error) {
+      // Chrome rejects the previous play() promise with AbortError when a
+      // listener quickly chooses another station. That is not a real failure.
+      if (attemptId !== playAttemptId || !currentStation || currentStation.id !== station.id || error?.name === "AbortError") return;
+
       isLoading = false;
-      streamStatus.textContent = "STREAM UNAVAILABLE";
+      const mediaCode = audio.error ? audio.error.code : "n/a";
+      streamStatus.textContent = "STREAM ERROR · " + mediaCode;
       updatePlaybackUI();
-      toast("The stream connection failed. Check that the Icecast host is online and that the HTTPS stream bridge is deployed and configured in radio-config.js.", "warn");
+
+      const reason = error?.name || "PlaybackError";
+      toast("Could not start " + station.name + " (" + reason + ", media code " + mediaCode + "). Try another station.", "warn");
     }
   }
 
