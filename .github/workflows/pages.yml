@@ -39,3 +39,15 @@ jobs:
       - name: Deploy sites
         id: deployment
         uses: actions/deploy-pages@v4
+      - name: Verify HTTPS radio bridge and live streams
+        env:
+          BRIDGE_URL: https://nova-radio-https-stream-bridge-production.up.railway.app
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --retry 4 --retry-delay 3 --max-time 20 "$BRIDGE_URL/health"
+          echo
+          for station in SubMusic.mp3 Welcome.mp3 RadioJavan.mp3; do
+            echo "Checking $station"
+            curl --fail --silent --show-error --retry 2 --retry-delay 2 --max-time 15 "$BRIDGE_URL/__check/$station"
+            echo
+          done
