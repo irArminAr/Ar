@@ -589,3 +589,31 @@ body {
   .stations-grid { grid-template-columns: 1fr; }
   .page-heading h1 { font-size: 20px; }
 }
+
+
+/* Restore the original responsive breakpoints after the desktop refresh. */
+@media (max-width: 1050px) {
+  .header-inner { grid-template-columns: 160px 1fr minmax(210px,290px); gap: 12px; }
+  .layout { grid-template-columns: 220px minmax(0,1fr); gap: 16px; }
+  .stations-grid { grid-template-columns: 1fr; }
+  .player-inner { grid-template-columns: minmax(0,1fr) minmax(170px,.8fr) minmax(130px,.55fr); gap: 12px; }
+}
+@media (max-width: 760px) {
+  .header-inner { min-height: 68px; grid-template-columns: auto minmax(0,1fr) auto; gap: 9px; }
+  .layout { display: flex; flex-direction: column; gap: 13px; padding-top: 17px; padding-bottom: 24px; }
+  .sidebar { position: static; width: 100%; order: 0; }
+  .content-area { width: 100%; }
+  .page-heading { min-height: 145px; padding: 20px 17px; border-radius: 15px; }
+  .stations-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+  .station-card { min-height: 88px; padding: 10px; }
+  .station-avatar { width: 43px; height: 43px; flex-basis: 43px; }
+  .player-inner { min-height: var(--player-height); grid-template-columns: minmax(0,1fr) auto; grid-template-areas: "now controls" "volume volume"; gap: 3px 8px; padding-top: 7px; padding-bottom: calc(7px + env(safe-area-inset-bottom)); }
+  .player-now { grid-area: now; }
+  .player-center { grid-area: controls; display: flex; }
+  .player-extra { grid-area: volume; }
+}
+@media (max-width: 430px) {
+  .header-inner { grid-template-columns: auto minmax(0,1fr) 39px; gap: 7px; }
+  .stations-grid { grid-template-columns: 1fr; }
+  .page-heading h1 { font-size: 20px; }
+}
