@@ -24,9 +24,10 @@ A Cloudflare Worker is included at `cloudflare/radio-worker.js`. It provides an 
 
 1. Open Cloudflare Dashboard > Workers & Pages and create a Worker.
 2. Open the Worker editor and replace its starter code with the full contents of `cloudflare/radio-worker.js`.
-3. Deploy the Worker. Copy its public HTTPS URL, for example `https://nova-radio-stream.<your-account>.workers.dev`.
-4. Open `radio-config.js` in this repository and set `STREAM_PROXY_BASE` to that URL (without a trailing slash).
-5. Commit the change. GitHub Pages redeploys the site.
+3. In Worker Settings > Runtime, add the compatibility flag `allow_custom_ports`. The origin is a public Icecast server on port 9000, not a standard web port.
+4. Deploy the Worker. Copy its public HTTPS URL, for example `https://nova-radio-stream.<your-account>.workers.dev`.
+5. Open `radio-config.js` in this repository and set `STREAM_PROXY_BASE` to that URL (without a trailing slash).
+6. Commit the change. GitHub Pages redeploys the site.
 
 After this one-time setup, clicking a station plays it in the bottom player and the page remains open.
 
