@@ -95,7 +95,7 @@
   let favorites = new Set();
 
   try {
-    const saved = JSON.parse(localStorage.getItem("nova-radio-favorites") || "[]");
+    const saved = JSON.parse(localStorage.getItem("ar-music-favorites") || "[]");
     if (Array.isArray(saved)) favorites = new Set(saved.filter(id => stations.some(station => station.id === id)));
   } catch (_) {}
 
@@ -121,7 +121,7 @@
   }
 
   function saveFavorites() {
-    try { localStorage.setItem("nova-radio-favorites", JSON.stringify(Array.from(favorites))); } catch (_) {}
+    try { localStorage.setItem("ar-music-favorites", JSON.stringify(Array.from(favorites))); } catch (_) {}
     document.getElementById("favorite-count").textContent = String(favorites.size);
   }
 
@@ -344,7 +344,7 @@
   });
   document.getElementById("mobile-scrim").addEventListener("click", closeSidebar);
   document.getElementById("share-button").addEventListener("click", async () => {
-    const data = {title:"NOVA RADIO",text:"Listen to 57 radio stations on NOVA RADIO.",url:location.href};
+    const data = {title:"Ar Music",text:"Listen to 57 radio stations on Ar Music.",url:location.href};
     try {
       if (navigator.share) await navigator.share(data);
       else { await navigator.clipboard.writeText(location.href); toast("Radio website link copied."); }
