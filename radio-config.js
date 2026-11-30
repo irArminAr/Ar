@@ -1,6 +1,4 @@
-// Public NOVA RADIO settings. Do not put secrets in this file.
-// After deploying cloudflare/radio-worker.js, paste its public HTTPS URL below.
-// Example: https://nova-radio-stream.<your-account>.workers.dev
+// Public NOVA RADIO settings. The live HTTPS bridge is hosted on Railway.
 window.NOVA_RADIO_CONFIG = {
-  STREAM_PROXY_BASE: ""
+  STREAM_PROXY_BASE: "https://nova-radio-https-stream-bridge-production.up.railway.app"
 };
