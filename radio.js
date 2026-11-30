@@ -157,7 +157,7 @@
     const favorite = favorites.has(station.id);
     const status = playing ? (isLoading ? "در حال اتصال" : (audio.paused ? "آماده پخش" : "در حال پخش")) : "رادیو آنلاین";
     const title = escapeHtml(station.name);
-    return '<article class="station-card ' + tone(station.genre) + (playing ? ' is-playing' : '') + '" data-id="' + escapeHtml(station.id) + '" style="--card-index:' + index + '">' +
+    return '<article class="station-card ' + tone(station.genre) + (playing ? ' is-playing' : '') + '" data-id="' + escapeHtml(station.id) + '" style="animation-delay:' + (Math.min(index, 10) * 18) + 'ms">' +
       '<div class="station-identity">' +
         '<span class="station-avatar">' + escapeHtml(initials(station.name)) + '</span>' +
         '<div class="station-details">' +
