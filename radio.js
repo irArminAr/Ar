@@ -77,8 +77,6 @@
     number: String(index + 1).padStart(2, "0")
   }));
 
-  const quickNames = ["Radio Javan", "Sub Music", "Lo-Fi Music", "Welcome", "Yas", "Old"];
-  const quickStations = quickNames.map(name => stations.find(station => station.name === name)).filter(Boolean);
   const genreStyles = {
     "Persian": "tone-persian",
     "Rap & Hip-Hop": "tone-rap",
@@ -87,10 +85,17 @@
     "Classics": "tone-classics",
     "Regional": "tone-regional"
   };
+  const genreLabels = {
+    "Persian": "موسیقی فارسی",
+    "Rap & Hip-Hop": "رپ و هیپ‌هاپ",
+    "World": "موسیقی جهان",
+    "Chill & Mix": "چیل و میکس",
+    "Classics": "کلاسیک و قدیمی",
+    "Regional": "موسیقی محلی"
+  };
 
   const audio = document.getElementById("radio-audio");
   const grid = document.getElementById("stations-grid");
-  const quickGrid = document.getElementById("quick-grid");
   const searchInput = document.getElementById("search-input");
   const emptyState = document.getElementById("empty-state");
   const playerBar = document.getElementById("player-bar");
@@ -98,29 +103,34 @@
   const favorites = new Set();
   let currentStation = null;
   let activeFilter = "All";
-  let activeView = "discover";
+  let activeView = "all";
   let searchTerm = "";
   let isLoading = false;
   let playAttemptId = 0;
 
+  const faNumber = value => new Intl.NumberFormat("fa-IR").format(value);
   const escapeHtml = value => String(value).replace(/[&<>"']/g, char => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
   }[char]));
   const initials = name => name.split(/\s+/).slice(0, 2).map(part => part.charAt(0)).join("").toUpperCase();
   const byId = id => stations.find(station => station.id === id);
-  const tone = genre => genreStyles[genre] || "tone-mix";
+  const tone = genre => genreStyles[genre] || "tone-chill";
 
   function readFavorites() {
     try {
       const raw = localStorage.getItem("ar-music-favorites") || localStorage.getItem("nova-radio-favorites") || "[]";
       const stored = JSON.parse(raw);
-      if (Array.isArray(stored)) stored.forEach(id => { if (stations.some(station => station.id === id)) favorites.add(id); });
+      if (Array.isArray(stored)) {
+        stored.forEach(id => {
+          if (stations.some(station => station.id === id)) favorites.add(id);
+        });
+      }
     } catch (_) {}
   }
 
   function saveFavorites() {
     try { localStorage.setItem("ar-music-favorites", JSON.stringify(Array.from(favorites))); } catch (_) {}
-    const count = String(favorites.size);
+    const count = faNumber(favorites.size);
     document.getElementById("favorite-count").textContent = count;
     document.getElementById("mobile-favorite-count").textContent = count;
   }
@@ -131,53 +141,36 @@
     item.className = "toast" + (type ? " " + type : "");
     item.textContent = message;
     region.appendChild(item);
-    window.setTimeout(() => item.remove(), 4800);
+    window.setTimeout(() => item.remove(), 4200);
   }
 
-  function safeLink(raw) {
-    const value = String(raw || "#advertise").trim();
-    return /^(https?:\/\/|mailto:|#)/i.test(value) ? value : "#advertise";
+  function renderGenreCounts() {
+    const counts = { All: stations.length };
+    stations.forEach(station => { counts[station.genre] = (counts[station.genre] || 0) + 1; });
+    document.querySelectorAll("[data-count-for]").forEach(node => {
+      node.textContent = faNumber(counts[node.dataset.countFor] || 0);
+    });
   }
 
-  function renderBannerAd() {
-    const slot = document.getElementById("billboard-slot");
-    const ad = window.AR_MUSIC_ADS?.billboard || {};
-    if (ad.enabled === false) { slot.hidden = true; return; }
-    const image = ad.image ? '<img src="' + escapeHtml(ad.image) + '" alt="">' : "";
-    const external = /^https?:\/\//i.test(String(ad.href || ""));
-    slot.innerHTML =
-      '<a class="sponsor-banner' + (image ? ' is-image' : '') + '" href="' + escapeHtml(safeLink(ad.href)) + '"' +
-      (external ? ' target="_blank" rel="noopener noreferrer"' : "") + '>' +
-      '<div class="sponsor-art">' + (image || '<span>AR+</span>') + '</div>' +
-      '<div class="sponsor-copy"><span class="sponsor-label">' + escapeHtml(ad.label || "AD SPACE AVAILABLE") + '</span>' +
-      '<h3>' + escapeHtml(ad.title || "Your brand belongs in the mix.") + '</h3>' +
-      '<p>' + escapeHtml(ad.description || "A high-visibility placement for a brand with something to say.") + '</p></div>' +
-      '<span class="sponsor-cta">' + escapeHtml(ad.button || "Explore placements") + '</span></a>';
-  }
-
-  function cardMarkup(station) {
+  function cardMarkup(station, index) {
     const playing = currentStation && currentStation.id === station.id;
     const favorite = favorites.has(station.id);
-    const status = playing ? (isLoading ? "CONNECTING" : (audio.paused ? "READY TO PLAY" : "ON AIR")) : "LIVE STATION";
-    return '<article class="station-card ' + tone(station.genre) + (playing ? ' is-playing' : '') + '" data-id="' + escapeHtml(station.id) + '">' +
-      '<div class="station-card-top"><span class="station-number">NO. ' + station.number + '</span>' +
-      '<button class="station-favorite' + (favorite ? ' active' : '') + '" type="button" data-action="favorite" data-id="' + escapeHtml(station.id) + '" aria-label="' + (favorite ? 'Remove from saved stations' : 'Save station') + '" title="' + (favorite ? 'Remove saved station' : 'Save station') + '">' + (favorite ? '♥' : '♡') + '</button></div>' +
-      '<div class="station-card-main"><div class="station-art"><span>' + escapeHtml(initials(station.name)) + '</span></div>' +
-      '<div class="station-info"><span class="station-genre">' + escapeHtml(station.genre) + '</span><h3 title="' + escapeHtml(station.name) + '">' + escapeHtml(station.name) + '</h3>' +
-      '<span class="station-status"><i></i>' + status + '</span></div></div>' +
-      '<div class="station-card-bottom"><span class="station-number">AR MUSIC / FM</span>' +
-      '<button class="station-play" type="button" data-action="play" data-id="' + escapeHtml(station.id) + '" aria-label="Play ' + escapeHtml(station.name) + '" title="Play ' + escapeHtml(station.name) + '">' + (playing && !audio.paused ? "Ⅱ" : "▶") + '</button></div></article>';
-  }
-
-  function inFeedAdMarkup() {
-    const ad = window.AR_MUSIC_ADS?.inFeed || {};
-    if (ad.enabled === false) return "";
-    const href = safeLink(ad.href);
-    const external = /^https?:\/\//i.test(String(ad.href || ""));
-    return '<article class="infeed-ad"><small>' + escapeHtml(ad.label || "PARTNER SPOTLIGHT") + '</small>' +
-      '<strong>' + escapeHtml(ad.title || "Make your message part of the mix.") + '</strong>' +
-      '<a href="' + escapeHtml(href) + '"' + (external ? ' target="_blank" rel="noopener noreferrer"' : "") + '>' +
-      escapeHtml(ad.button || "Explore ad space") + ' ↗</a></article>';
+    const status = playing ? (isLoading ? "در حال اتصال" : (audio.paused ? "آماده پخش" : "در حال پخش")) : "رادیو آنلاین";
+    const title = escapeHtml(station.name);
+    return '<article class="station-card ' + tone(station.genre) + (playing ? ' is-playing' : '') + '" data-id="' + escapeHtml(station.id) + '" style="--card-index:' + index + '">' +
+      '<div class="station-identity">' +
+        '<span class="station-avatar">' + escapeHtml(initials(station.name)) + '</span>' +
+        '<div class="station-details">' +
+          '<span class="station-category">' + escapeHtml(genreLabels[station.genre] || station.genre) + '</span>' +
+          '<h3 title="' + title + '">' + title + '</h3>' +
+          '<span class="station-status"><i></i>' + status + '</span>' +
+        '</div>' +
+      '</div>' +
+      '<div class="station-actions">' +
+        '<button class="station-favorite' + (favorite ? ' active' : '') + '" type="button" data-action="favorite" data-id="' + escapeHtml(station.id) + '" aria-label="' + (favorite ? 'حذف از علاقه‌مندی‌ها' : 'افزودن به علاقه‌مندی‌ها') + '" title="' + (favorite ? 'حذف از علاقه‌مندی‌ها' : 'افزودن به علاقه‌مندی‌ها') + '">' + (favorite ? '♥' : '♡') + '</button>' +
+        '<button class="station-play" type="button" data-action="play" data-id="' + escapeHtml(station.id) + '" aria-label="پخش ' + title + '" title="پخش ' + title + '">' + (playing && !audio.paused ? 'Ⅱ' : '▶') + '</button>' +
+      '</div>' +
+    '</article>';
   }
 
   function renderStations() {
@@ -185,41 +178,32 @@
     const filtered = stations.filter(station => {
       const matchView = activeView !== "favorites" || favorites.has(station.id);
       const matchGenre = activeFilter === "All" || station.genre === activeFilter;
-      const matchQuery = !query || station.name.toLocaleLowerCase().includes(query) || station.genre.toLocaleLowerCase().includes(query);
+      const matchQuery = !query || station.name.toLocaleLowerCase().includes(query) ||
+        station.genre.toLocaleLowerCase().includes(query) ||
+        (genreLabels[station.genre] || "").includes(query);
       return matchView && matchGenre && matchQuery;
     });
 
-    let markup = "";
-    filtered.forEach((station, index) => {
-      markup += cardMarkup(station);
-      if (index === 7 && activeView !== "favorites" && activeFilter === "All" && !query) markup += inFeedAdMarkup();
-    });
-    grid.innerHTML = markup;
+    grid.innerHTML = filtered.map((station, index) => cardMarkup(station, index)).join("");
     emptyState.hidden = filtered.length !== 0;
-    document.getElementById("results-count").textContent = filtered.length + (filtered.length === 1 ? " STATION" : " STATIONS");
+    document.getElementById("results-count").textContent = faNumber(filtered.length) + " ایستگاه";
+    document.getElementById("list-title").textContent = activeView === "favorites"
+      ? "ایستگاه‌های محبوب من"
+      : (activeFilter === "All" ? "همه ایستگاه‌ها" : (genreLabels[activeFilter] || activeFilter));
 
-    document.querySelectorAll("[data-filter]").forEach(button => button.classList.toggle("active", button.dataset.filter === activeFilter));
+    document.querySelectorAll("[data-filter]").forEach(button => {
+      button.classList.toggle("active", button.dataset.filter === activeFilter);
+    });
     document.querySelectorAll("[data-nav]").forEach(button => {
-      const isActive = button.dataset.nav === activeView;
-      button.classList.toggle("active", isActive);
-      if (button.classList.contains("mobile-nav-link")) button.classList.toggle("active", isActive);
+      button.classList.toggle("active", button.dataset.nav === activeView);
     });
     saveFavorites();
-  }
-
-  function renderQuickPicks() {
-    quickGrid.innerHTML = quickStations.map(station =>
-      '<button class="quick-card ' + tone(station.genre) + '" type="button" data-action="play" data-id="' + escapeHtml(station.id) + '" style="--quick-accent:var(--tone)" aria-label="Play ' + escapeHtml(station.name) + '">' +
-      '<span class="quick-art">' + escapeHtml(initials(station.name)) + '</span>' +
-      '<span class="quick-details"><strong>' + escapeHtml(station.name) + '</strong><span>' + escapeHtml(station.genre) + '</span></span>' +
-      '<span class="quick-play">▶</span></button>'
-    ).join("");
   }
 
   function updatePlayer() {
     if (!currentStation) return;
     document.getElementById("player-title").textContent = currentStation.name;
-    document.getElementById("player-subtitle").textContent = currentStation.genre + " · LIVE RADIO";
+    document.getElementById("player-subtitle").textContent = (genreLabels[currentStation.genre] || currentStation.genre) + " · پخش زنده";
     const art = document.getElementById("player-art");
     art.className = "player-art " + tone(currentStation.genre);
     art.innerHTML = "<span>" + escapeHtml(initials(currentStation.name)) + "</span>";
@@ -227,7 +211,7 @@
     const favoriteButton = document.getElementById("current-favorite");
     favoriteButton.textContent = favorite ? "♥" : "♡";
     favoriteButton.classList.toggle("active", favorite);
-    favoriteButton.setAttribute("aria-label", favorite ? "Remove current station from saved stations" : "Save current station");
+    favoriteButton.setAttribute("aria-label", favorite ? "حذف از علاقه‌مندی‌ها" : "افزودن به علاقه‌مندی‌ها");
     renderStations();
   }
 
@@ -236,23 +220,22 @@
     playerBar.classList.toggle("is-playing", playing);
     const button = document.getElementById("play-button");
     button.textContent = playing ? "Ⅱ" : "▶";
-    button.title = playing ? "Pause" : "Play";
-    button.setAttribute("aria-label", playing ? "Pause" : "Play");
-    document.getElementById("player-equalizer").style.opacity = playing ? "1" : ".3";
+    button.title = playing ? "مکث" : "پخش";
+    button.setAttribute("aria-label", playing ? "مکث" : "پخش");
     renderStations();
   }
 
   async function playStation(station) {
     if (!station) return;
     if (!station.url) {
-      toast("The secure radio bridge is not configured. Refresh the page or check radio-config.js.", "warn");
-      streamStatus.textContent = "BRIDGE NOT CONFIGURED";
+      toast("پل امن پخش صدا تنظیم نشده است. فایل radio-config.js را بررسی کن.", "warn");
+      streamStatus.textContent = "پل پخش تنظیم نشده";
       return;
     }
 
     if (currentStation && currentStation.id === station.id && !audio.paused) {
       audio.pause();
-      streamStatus.textContent = "PAUSED";
+      streamStatus.textContent = "پخش متوقف شد";
       updatePlaybackUI();
       return;
     }
@@ -269,22 +252,22 @@
     }
 
     isLoading = true;
-    streamStatus.textContent = "CONNECTING TO " + station.name.toUpperCase();
+    streamStatus.textContent = "اتصال به " + station.name;
     updatePlaybackUI();
 
     try {
       await audio.play();
       if (attempt !== playAttemptId || !currentStation || currentStation.id !== station.id) return;
       isLoading = false;
-      streamStatus.textContent = "ON AIR · " + station.name.toUpperCase();
+      streamStatus.textContent = "در حال پخش · " + station.name;
       updatePlaybackUI();
     } catch (error) {
       if (attempt !== playAttemptId || !currentStation || currentStation.id !== station.id || error?.name === "AbortError") return;
       isLoading = false;
-      const code = audio.error ? audio.error.code : "n/a";
-      streamStatus.textContent = "STREAM UNAVAILABLE";
+      const code = audio.error ? audio.error.code : "نامشخص";
+      streamStatus.textContent = "پخش در دسترس نیست";
       updatePlaybackUI();
-      toast("Could not start " + station.name + ". The station or stream bridge may be offline. (" + code + ")", "warn");
+      toast("پخش " + station.name + " شروع نشد؛ ممکن است منبع رادیو موقتاً قطع باشد. (" + code + ")", "warn");
     }
   }
 
@@ -293,11 +276,11 @@
     if (audio.paused) {
       if (!audio.src) { playStation(currentStation); return; }
       audio.play().then(() => {
-        streamStatus.textContent = "ON AIR · " + currentStation.name.toUpperCase();
-      }).catch(() => toast("The stream could not be resumed. Try another station.", "warn"));
+        streamStatus.textContent = "در حال پخش · " + currentStation.name;
+      }).catch(() => toast("پخش دوباره‌ی این ایستگاه ممکن نشد.", "warn"));
     } else {
       audio.pause();
-      streamStatus.textContent = "PAUSED";
+      streamStatus.textContent = "پخش متوقف شد";
     }
   }
 
@@ -317,9 +300,8 @@
 
   function setFilter(filter) {
     activeFilter = filter;
-    if (filter !== "All") activeView = "all";
+    activeView = "all";
     renderStations();
-    document.getElementById("stations-section").scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   function setView(view) {
@@ -329,7 +311,7 @@
     searchInput.value = "";
     renderStations();
     closeMobileMenu();
-    if (view === "discover") window.scrollTo({ top: 0, behavior: "smooth" });
+    if (view === "favorites") document.getElementById("stations-section").scrollIntoView({ behavior: "smooth", block: "start" });
     else document.getElementById("stations-section").scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
@@ -338,7 +320,7 @@
     const button = document.getElementById("menu-button");
     menu.hidden = true;
     button.setAttribute("aria-expanded", "false");
-    button.setAttribute("aria-label", "Open menu");
+    button.setAttribute("aria-label", "باز کردن منو");
   }
 
   function copyText(value) {
@@ -346,7 +328,6 @@
     return Promise.reject(new Error("Clipboard unavailable"));
   }
 
-  document.getElementById("hero-play").addEventListener("click", () => playStation(byId("Welcome.mp3")));
   document.getElementById("next-button").addEventListener("click", () => stepStation(1));
   document.getElementById("previous-button").addEventListener("click", () => stepStation(-1));
   document.getElementById("play-button").addEventListener("click", togglePlayback);
@@ -364,11 +345,11 @@
     document.getElementById("mute-button").textContent = audio.muted ? "◌" : "◖";
   });
   document.getElementById("copy-button").addEventListener("click", async () => {
-    if (!currentStation) { toast("Choose a station first."); return; }
+    if (!currentStation) { toast("اول یک ایستگاه را انتخاب کن."); return; }
     try {
       await copyText(currentStation.url || currentStation.directUrl);
-      toast("Stream link copied.");
-    } catch (_) { toast("Copy is unavailable in this browser.", "warn"); }
+      toast("لینک استریم کپی شد.");
+    } catch (_) { toast("امکان کپی در این مرورگر وجود ندارد.", "warn"); }
   });
 
   grid.addEventListener("click", event => {
@@ -378,10 +359,6 @@
     if (!station) return;
     if (button.dataset.action === "play") playStation(station);
     if (button.dataset.action === "favorite") toggleFavorite(station.id);
-  });
-  quickGrid.addEventListener("click", event => {
-    const button = event.target.closest("button[data-action='play']");
-    if (button) playStation(byId(button.dataset.id));
   });
 
   document.getElementById("filter-chips").addEventListener("click", event => {
@@ -411,24 +388,28 @@
     const open = menu.hidden;
     menu.hidden = !open;
     button.setAttribute("aria-expanded", String(open));
-    button.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    button.setAttribute("aria-label", open ? "بستن منو" : "باز کردن منو");
   });
   document.getElementById("mobile-menu").addEventListener("click", event => {
     if (event.target.closest("a")) closeMobileMenu();
   });
 
   document.getElementById("share-button").addEventListener("click", async () => {
-    const shareData = { title: "Ar Music", text: "Find your frequency on Ar Music.", url: location.href };
+    const shareData = { title: "Ar Music", text: "رادیو آنلاین Ar Music", url: location.href };
     try {
       if (navigator.share) await navigator.share(shareData);
-      else { await copyText(location.href); toast("Website link copied."); }
+      else { await copyText(location.href); toast("لینک سایت کپی شد."); }
     } catch (error) {
-      if (error?.name !== "AbortError") toast("Sharing is unavailable in this browser.", "warn");
+      if (error?.name !== "AbortError") toast("اشتراک‌گذاری در این مرورگر در دسترس نیست.", "warn");
     }
   });
 
   document.addEventListener("keydown", event => {
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+      event.preventDefault();
+      searchInput.focus();
+    }
+    if (event.key === "/" && !["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) {
       event.preventDefault();
       searchInput.focus();
     }
@@ -444,47 +425,28 @@
 
   audio.addEventListener("playing", () => {
     isLoading = false;
-    streamStatus.textContent = currentStation ? "ON AIR · " + currentStation.name.toUpperCase() : "ON AIR";
+    streamStatus.textContent = currentStation ? "در حال پخش · " + currentStation.name : "در حال پخش";
     updatePlaybackUI();
   });
   audio.addEventListener("pause", updatePlaybackUI);
   audio.addEventListener("waiting", () => {
     isLoading = true;
-    streamStatus.textContent = "BUFFERING…";
+    streamStatus.textContent = "در حال بارگذاری صدا…";
     updatePlaybackUI();
   });
   audio.addEventListener("error", () => {
     isLoading = false;
-    streamStatus.textContent = "STREAM UNAVAILABLE";
+    streamStatus.textContent = "پخش در دسترس نیست";
     updatePlaybackUI();
   });
 
-  function setupRevealAnimations() {
-    const revealItems = document.querySelectorAll(".reveal");
-    if (!("IntersectionObserver" in window)) {
-      revealItems.forEach(item => item.classList.add("is-visible"));
-      return;
-    }
-    const observer = new IntersectionObserver(entries => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("is-visible");
-          observer.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.12 });
-    revealItems.forEach(item => observer.observe(item));
-  }
-
   audio.volume = 0.8;
   document.getElementById("year").textContent = String(new Date().getFullYear());
-  document.getElementById("total-count").textContent = String(stations.length);
+  document.getElementById("total-count").textContent = faNumber(stations.length);
   readFavorites();
   saveFavorites();
-  renderBannerAd();
-  renderQuickPicks();
+  renderGenreCounts();
   renderStations();
-  setupRevealAnimations();
 
   if (stations.length !== 57) console.error("Expected 57 radio stations, found " + stations.length);
 })();
