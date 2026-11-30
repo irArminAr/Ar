@@ -30,6 +30,8 @@ jobs:
         run: |
           mkdir -p _site/novatune
           cp index.html radio.css radio.js radio-config.js _site/
+          test -s _site/radio-config.js
+          grep -q 'nova-radio-https-stream-bridge-production.up.railway.app' _site/radio-config.js
           cp novatune/index.html styles.css folders.css config.js app.js app.bundle.gz.b64 _site/novatune/
           touch _site/.nojekyll
       - name: Upload site files
@@ -44,10 +46,37 @@ jobs:
           curl --fail --silent --show-error --retry 4 --retry-delay 3 --max-time 20 "$BRIDGE_URL/health"
           echo
           for station in SubMusic.mp3 Welcome.mp3 RadioJavan.mp3; do
-            echo "Checking $station"
+            echo "Checking origin: $station"
             curl --fail --silent --show-error --retry 2 --retry-delay 2 --max-time 15 "$BRIDGE_URL/__check/$station"
             echo
           done
+          python3 - <<'PY'
+          import urllib.request
+
+          bridge = "https://nova-radio-https-stream-bridge-production.up.railway.app"
+          station = "SubMusic.mp3"
+          request = urllib.request.Request(
+              f"{bridge}/{station}",
+              headers={"Range": "bytes=0-65535", "User-Agent": "NOVA-RADIO-Stream-Test/1.0"}
+          )
+          with urllib.request.urlopen(request, timeout=20) as response:
+              content_type = response.headers.get("Content-Type", "")
+              cors = response.headers.get("Access-Control-Allow-Origin", "")
+              data = response.read(32768)
+              assert response.status in (200, 206), f"Unexpected HTTP status: {response.status}"
+              assert content_type.startswith("audio/"), f"Unexpected content type: {content_type}"
+              assert cors == "*", f"Missing CORS header: {cors!r}"
+              assert len(data) >= 4096, f"Stream body too short: {len(data)} bytes"
+              assert not data.lstrip().lower().startswith((b"<!doctype html", b"<html")), "Received HTML instead of audio"
+              print({
+                  "station": station,
+                  "httpStatus": response.status,
+                  "contentType": content_type,
+                  "cors": cors,
+                  "audioBytesRead": len(data),
+                  "firstBytesHex": data[:8].hex()
+              })
+          PY
       - name: Deploy sites
         id: deployment
         uses: actions/deploy-pages@v4
