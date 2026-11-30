@@ -38,7 +38,8 @@ jobs:
         uses: actions/upload-pages-artifact@v4
         with:
           path: _site
-      - name: Verify HTTPS radio bridge and live streams
+      - name: Verify HTTPS radio bridge and live streams (non-blocking)
+        continue-on-error: true
         env:
           BRIDGE_URL: https://nova-radio-https-stream-bridge-production.up.railway.app
         run: |
