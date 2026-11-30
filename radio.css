@@ -193,7 +193,7 @@ body{
 button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 ::selection{background:rgba(190,158,255,.3);color:#fff}
 .ambient{z-index:0;pointer-events:none}
-.app-shell,.player-bar{position:relative;z-index:1}
+.app-shell{position:relative;z-index:1}.player-bar{position:fixed;z-index:50}
 .sidebar{background:rgba(10,11,20,.94);border-right-color:rgba(255,255,255,.075)}
 .brand-symbol{box-shadow:0 8px 28px rgba(160,125,235,.28)}
 .nav-link,.genre-link,.filter-chip,.station-card,.quick-card,.player-bar,.search-box,.share-button{
