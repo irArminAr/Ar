@@ -95,7 +95,11 @@
   let favorites = new Set();
 
   try {
-    const saved = JSON.parse(localStorage.getItem("ar-music-favorites") || "[]");
+    // Migrate saved favorites from the previous NOVA RADIO name without losing them.
+    const savedValue = localStorage.getItem("ar-music-favorites")
+      ?? localStorage.getItem("nova-radio-favorites")
+      ?? "[]";
+    const saved = JSON.parse(savedValue);
     if (Array.isArray(saved)) favorites = new Set(saved.filter(id => stations.some(station => station.id === id)));
   } catch (_) {}
 
