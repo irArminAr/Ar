@@ -20,6 +20,9 @@ jobs:
       - name: Checkout Ar Music
         uses: actions/checkout@v4
 
+      - name: Validate JavaScript syntax
+        run: node --check radio.js
+
       - name: Prepare upload instructions
         run: |
           cat > UPLOAD-INSTRUCTIONS.txt <<'EOF'
