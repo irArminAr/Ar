@@ -215,7 +215,7 @@
       isLoading = false;
       streamStatus.textContent = "STREAM UNAVAILABLE";
       updatePlaybackUI();
-      toast("Could not start " + station.name + ". The radio server may be offline, or the browser may be blocking its HTTP stream on this HTTPS page.", "warn");
+      toast("Cannot reach the radio host at 46.38.138.69:9000. The Icecast service must be running and port 9000 must accept connections. Because this website uses HTTPS, the stream also needs an HTTPS endpoint. This cannot be fixed by changing the station name or play button.", "warn");
     }
   }
 
