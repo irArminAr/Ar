@@ -14,29 +14,32 @@ A free, account-free web radio player featuring 57 stations. The player stays on
 - Search, genre filters, local favorites, previous/next, volume and copy stream URL.
 - No login, registration, database or user account.
 
-## Important: HTTPS stream bridge
+## HTTPS stream bridge — deployed
 
-The original Icecast streams use plain HTTP at `46.38.138.69:9000`, while GitHub Pages is HTTPS. Modern Chrome upgrades HTTP audio requests from secure pages to HTTPS; if the origin does not serve HTTPS, playback fails. See the MDN mixed-content guidance: https://developer.mozilla.org/en-US/docs/Web/Security/Defenses/Mixed_content
+The original Icecast streams use plain HTTP at `46.38.138.69:9000`, while GitHub Pages is HTTPS. Chrome can block or upgrade an insecure audio request on a secure page. The site now uses a live Railway HTTPS bridge:
 
-A Cloudflare Worker is included at `cloudflare/radio-worker.js`. It provides an HTTPS URL and forwards only the 57 known mount points to the Icecast origin. It streams the response body directly without buffering it.
+`https://nova-radio-https-stream-bridge-production.up.railway.app`
 
-### One-time Worker setup
+The bridge forwards only the 57 known mount points to the original Icecast server. It streams audio directly without buffering or saving it.
 
-1. Open Cloudflare Dashboard > Workers & Pages and create a Worker.
-2. Open the Worker editor and replace its starter code with the full contents of `cloudflare/radio-worker.js`.
-3. In Worker Settings > Runtime, add the compatibility flag `allow_custom_ports`. The origin is a public Icecast server on port 9000, not a standard web port.
-4. Deploy the Worker. Copy its public HTTPS URL, for example `https://nova-radio-stream.<your-account>.workers.dev`.
-5. Open `radio-config.js` in this repository and set `STREAM_PROXY_BASE` to that URL (without a trailing slash).
-6. Commit the change. GitHub Pages redeploys the site.
+### Health checks
 
-After this one-time setup, clicking a station plays it in the bottom player and the page remains open.
+- `/health` — confirms the HTTPS bridge is online.
+- `/__check/SubMusic.mp3` — checks that the origin returns audio bytes for Sub Music.
+- `/__check/Welcome.mp3` — checks the Welcome stream.
+- `/__check/RadioJavan.mp3` — checks Radio Javan.
 
-The Worker does not store or record audio. It forwards the live stream. Cloudflare documents streaming response bodies and unlimited HTTP-triggered request duration while a client remains connected:
-https://developers.cloudflare.com/workers/runtime-apis/streams/
-https://developers.cloudflare.com/workers/platform/limits/
+GitHub Actions runs these checks after each Pages deployment. A successful Pages deploy and a successful audio-origin check are reported separately by that workflow.
+
+## Deployment
+
+- The bridge runs as a Railway Bun HTTP service.
+- The static radio page is deployed through GitHub Pages.
+- `radio-config.js` contains the public HTTPS bridge address.
+- The former Cloudflare Worker files under `cloudflare/` are retained as an unused alternative; Cloudflare setup is not required for the current site.
 
 ## Notes
 
-- The Icecast service itself must be running and reachable from Cloudflare for any station to play.
-- The Worker is an HTTPS bridge, not an audio source; if the Icecast origin is down, it cannot create audio.
+- The Icecast service itself must be running and reachable from the Railway bridge for any station to play.
+- The bridge is only a transport layer; if the original audio source is down, it cannot create audio.
 - Upload only audio you own or have permission to publish.
