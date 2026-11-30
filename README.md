@@ -1,47 +1,55 @@
-# NOVA RADIO
+# Ar Music
 
-A free, account-free web radio player featuring 57 stations. The player stays on the page and plays through its persistent HTML audio player; it does not navigate visitors to the raw MP3 URL.
+A responsive, account-free web radio experience featuring 57 live stations.
 
 ## Website
 
-- NOVA RADIO: https://irarminar.github.io/Ar/
-- Previous NOVA TUNE library: https://irarminar.github.io/Ar/novatune/
+- GitHub Pages: https://irarminar.github.io/Ar/
+- Static hosting: the four website files can also be uploaded to a shared host such as InfinityFree.
 
-## Features
+## What is included
 
-- 57 Icecast MP3 stations.
-- Inline persistent audio player; choosing a station changes the player's source without navigating away.
-- Search, genre filters, local favorites, previous/next, volume and copy stream URL.
+- 57 Icecast MP3 stations with the existing stream mounts preserved.
+- Persistent in-page audio player, previous/next, volume, mute and copy-stream controls.
+- Search, six genre filters, quick picks and saved stations.
+- Responsive layout for desktop, tablet and mobile.
+- Animated live-signal artwork, equalizer movement and gentle scroll reveals.
+- Three manually managed advertising formats: homepage billboard, in-feed feature and partner spotlight.
 - No login, registration, database or user account.
 
-## HTTPS stream bridge — deployed
+## Stream bridge
 
-The original Icecast streams use plain HTTP at `46.38.138.69:9000`, while GitHub Pages is HTTPS. The site uses a Railway HTTPS bridge:
+The original Icecast streams use plain HTTP at \`46.38.138.69:9000\`, while the website is served over HTTPS. The site therefore uses the Railway HTTPS bridge:
 
-`https://nova-radio-https-stream-bridge-production.up.railway.app`
+\`https://nova-radio-https-stream-bridge-production.up.railway.app\`
 
-The bridge forwards only the 57 known mount points to the original Icecast server. It streams audio directly without buffering or saving it.
+The bridge forwards the known station mount points to the original Icecast server. It streams audio directly and does not save it.
 
-The bridge explicitly requests `Icy-MetaData: 0` from Icecast. This prevents ICY metadata blocks from being interleaved into the MP3 bytes delivered to the browser's native HTML audio player.
+## Advertising placements
 
-### Health checks
+The site includes a visible homepage billboard and an in-feed sponsor card. Their copy, image and destination can be edited in \`radio-config.js\` under \`window.AR_MUSIC_ADS\`.
 
-- `/health` — confirms the HTTPS bridge is online.
-- `/__check/SubMusic.mp3` — checks that the origin returns audio bytes for Sub Music.
-- `/__check/Welcome.mp3` — checks the Welcome stream.
-- `/__check/RadioJavan.mp3` — checks Radio Javan.
+- \`billboard.image\`: direct HTTPS image URL (leave empty for the built-in artwork).
+- \`billboard.href\`: advertiser landing page.
+- \`billboard.title\`, \`description\`, \`label\`, \`button\`: banner copy.
+- \`inFeed\`: the matching fields for the station-list placement.
+- Set \`enabled: false\` to hide either placement.
 
-GitHub Actions checks the bridge and the actual proxied audio response before publishing the site. It verifies the HTTP status, audio content type, CORS header, and that actual stream bytes can be read.
+The advertising areas are manual placements. No external ad network, tracking script, payment system or campaign-management backend is connected.
 
 ## Deployment
 
-- The bridge runs as a Railway Bun HTTP service.
-- The static radio page is deployed through GitHub Pages.
-- `radio-config.js` contains the public HTTPS bridge address and is copied into the published Pages artifact.
-- The former Cloudflare Worker files under `cloudflare/` are retained as an unused alternative; Cloudflare setup is not required for the current site.
+Upload these files directly into the website document root (for example, \`htdocs\`):
+
+- \`index.html\`
+- \`radio.css\`
+- \`radio.js\`
+- \`radio-config.js\`
+
+Keep \`index.html\` at the document root rather than inside a nested folder. The audio bridge remains hosted separately on Railway; static shared hosting only serves the website files.
 
 ## Notes
 
-- The Icecast service itself must be running and reachable from the Railway bridge for any station to play.
-- The bridge is only a transport layer; if the original audio source is down, it cannot create audio.
-- Upload only audio you own or have permission to publish.
+- The Icecast server must be online and reachable through the Railway bridge for stations to play.
+- The bridge is only a transport layer; it cannot create audio if an original source is unavailable.
+- Only publish audio and advertising material you own or have permission to use.
