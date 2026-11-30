@@ -29,7 +29,6 @@
     ["Turkish","Turkish.mp3","World"],
     ["Viguen Music","Viguen_Music.mp3","Classics"],
     ["Vinak Music","Vinak_Music.mp3","Persian"],
-    ["Welcome","Welcome.mp3","Persian"],
     ["Amir Tataloo","amirtataloo.mp3","Rap & Hip-Hop"],
     ["Arabic","arabi.mp3","World"],
     ["Asle Rap","aslerap.mp3","Rap & Hip-Hop"],
@@ -249,7 +248,7 @@
     updatePlaybackUI();
     toast(
       reason === "timeout"
-        ? "اتصال به " + station.name + " بیش از ۱۲ ثانیه طول کشید. منبع رادیو فعلاً پاسخ نمی‌دهد."
+        ? "اتصال به " + station.name + " بیش از ۱۸ ثانیه طول کشید. منبع رادیو فعلاً پاسخ نمی‌دهد."
         : "پخش " + station.name + " ناموفق بود. ممکن است سرور اصلی رادیو قطع باشد.",
       "warn"
     );
@@ -261,7 +260,7 @@
       if (attempt !== playAttemptId || !currentStation || currentStation.id !== station.id) return;
       if (!audio.paused && audio.readyState >= 2) return;
       failPlayback(station, attempt, "timeout");
-    }, 12000);
+    }, 18000);
   }
 
   function playStation(station) {
@@ -329,7 +328,7 @@
 
   function togglePlayback() {
     if (!currentStation) {
-      playStation(byId("Welcome.mp3"));
+      playStation(stations[0]);
       return;
     }
     if (audio.paused) {
@@ -516,5 +515,5 @@
   renderGenreCounts();
   renderStations();
 
-  if (stations.length !== 57) console.error("Expected 57 radio stations, found " + stations.length);
+  if (stations.length !== 56) console.error("Expected 56 radio stations, found " + stations.length);
 })();
