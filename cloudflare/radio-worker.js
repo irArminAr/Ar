@@ -106,7 +106,7 @@ export default {
         method: request.method,
         headers: upstreamHeaders,
         redirect: "follow",
-        cf: { cacheTtl: 0, cacheEverything: false }
+        cache: "no-store"
       });
 
       const responseHeaders = new Headers(headers);
