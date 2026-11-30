@@ -1,7 +1,12 @@
 (() => {
   "use strict";
 
-  const STREAM_BASE = "http://46.38.138.69:9000/";
+  const DIRECT_STREAM_BASE = "http://46.38.138.69:9000/";
+  const STREAM_PROXY_BASE = String(window.NOVA_RADIO_CONFIG?.STREAM_PROXY_BASE || "").trim().replace(/\/+$/, "");
+  const securePageNeedsProxy = location.protocol === "https:" && !STREAM_PROXY_BASE;
+  const streamUrlFor = mount => STREAM_PROXY_BASE
+    ? STREAM_PROXY_BASE + "/" + encodeURIComponent(mount)
+    : (location.protocol === "https:" ? null : DIRECT_STREAM_BASE + mount);
   const rows = [
     ["8D","8D.mp3","Chill & Mix"],
     ["Dariush","Dariush.mp3","Persian"],
@@ -67,7 +72,7 @@
     name: row[0],
     mount: row[1],
     genre: row[2],
-    url: STREAM_BASE + row[1],
+    url: streamUrlFor(row[1]),
     number: String(index + 1).padStart(2, "0")
   }));
 
@@ -185,6 +190,11 @@
 
   async function playStation(station) {
     if (!station) return;
+    if (!station.url) {
+      toast("This site is HTTPS, but the radio server only provides HTTP streams. The in-page player is ready; connect the HTTPS stream bridge first. See the Cloudflare Worker setup in README.md.", "warn");
+      streamStatus.textContent = "HTTPS STREAM BRIDGE REQUIRED";
+      return;
+    }
     if (currentStation && currentStation.id === station.id && !audio.paused) {
       audio.pause();
       streamStatus.textContent = "PAUSED";
@@ -202,9 +212,9 @@
     isLoading = true;
     streamStatus.textContent = "CONNECTING…";
     updatePlaybackUI();
-    if (location.protocol === "https:" && station.url.startsWith("http://") && !warningShown) {
+    if (station.url.startsWith("http://") && !warningShown) {
       warningShown = true;
-      toast("Heads up: these radio links are HTTP. Some browsers block HTTP audio on an HTTPS website. The stream server needs HTTPS enabled (or an HTTPS reverse proxy) for reliable playback here.", "warn");
+      toast("This page is being served over HTTPS while this stream is HTTP. Chrome may upgrade the audio request and fail if the stream host has no HTTPS endpoint.", "warn");
     }
     try {
       await audio.play();
@@ -215,7 +225,7 @@
       isLoading = false;
       streamStatus.textContent = "STREAM UNAVAILABLE";
       updatePlaybackUI();
-      toast("Cannot reach the radio host at 46.38.138.69:9000. The Icecast service must be running and port 9000 must accept connections. Because this website uses HTTPS, the stream also needs an HTTPS endpoint. This cannot be fixed by changing the station name or play button.", "warn");
+      toast("The stream connection failed. Check that the Icecast host is online and that the HTTPS stream bridge is deployed and configured in radio-config.js.", "warn");
     }
   }
 
