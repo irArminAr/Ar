@@ -3,7 +3,6 @@
 
   const DIRECT_STREAM_BASE = "http://46.38.138.69:9000/";
   const STREAM_PROXY_BASE = String(window.NOVA_RADIO_CONFIG?.STREAM_PROXY_BASE || "").trim().replace(/\/+$/, "");
-  const securePageNeedsProxy = location.protocol === "https:" && !STREAM_PROXY_BASE;
   const streamUrlFor = mount => STREAM_PROXY_BASE
     ? STREAM_PROXY_BASE + "/" + encodeURIComponent(mount)
     : (location.protocol === "https:" ? null : DIRECT_STREAM_BASE + mount);
@@ -73,6 +72,7 @@
     mount: row[1],
     genre: row[2],
     url: streamUrlFor(row[1]),
+    directUrl: DIRECT_STREAM_BASE + row[1],
     number: String(index + 1).padStart(2, "0")
   }));
 
@@ -281,7 +281,7 @@
   });
   document.getElementById("copy-button").addEventListener("click", async () => {
     if (!currentStation) { toast("Choose a station first."); return; }
-    try { await navigator.clipboard.writeText(currentStation.url); toast("Direct stream link copied."); }
+    try { await navigator.clipboard.writeText(currentStation.url || currentStation.directUrl); toast("Direct stream link copied."); }
     catch (_) { toast("Copy is unavailable in this browser. Stream: " + currentStation.url, "warn"); }
   });
 
