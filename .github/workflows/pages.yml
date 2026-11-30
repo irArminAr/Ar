@@ -36,9 +36,6 @@ jobs:
         uses: actions/upload-pages-artifact@v4
         with:
           path: _site
-      - name: Deploy sites
-        id: deployment
-        uses: actions/deploy-pages@v4
       - name: Verify HTTPS radio bridge and live streams
         env:
           BRIDGE_URL: https://nova-radio-https-stream-bridge-production.up.railway.app
@@ -51,3 +48,6 @@ jobs:
             curl --fail --silent --show-error --retry 2 --retry-delay 2 --max-time 15 "$BRIDGE_URL/__check/$station"
             echo
           done
+      - name: Deploy sites
+        id: deployment
+        uses: actions/deploy-pages@v4
