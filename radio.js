@@ -107,6 +107,8 @@
   let searchTerm = "";
   let isLoading = false;
   let playAttemptId = 0;
+  let connectionTimer = null;
+  let failedStationId = null;
 
   const faNumber = value => new Intl.NumberFormat("fa-IR").format(value);
   const escapeHtml = value => String(value).replace(/[&<>"']/g, char => ({
@@ -155,9 +157,12 @@
   function cardMarkup(station, index) {
     const playing = currentStation && currentStation.id === station.id;
     const favorite = favorites.has(station.id);
-    const status = playing ? (isLoading ? "در حال اتصال" : (audio.paused ? "آماده پخش" : "در حال پخش")) : "رادیو آنلاین";
+    const failed = failedStationId === station.id;
+    const status = playing
+      ? (isLoading ? "در حال اتصال" : (!audio.paused ? "در حال پخش" : (failed ? "منبع پاسخ نمی‌دهد" : "آماده پخش")))
+      : "رادیو آنلاین";
     const title = escapeHtml(station.name);
-    return '<article class="station-card ' + tone(station.genre) + (playing ? ' is-playing' : '') + '" data-id="' + escapeHtml(station.id) + '" style="animation-delay:' + (Math.min(index, 10) * 18) + 'ms">' +
+    return '<article class="station-card ' + tone(station.genre) + (playing ? ' is-playing' : '') + (failed ? ' is-error' : '') + '" data-id="' + escapeHtml(station.id) + '" style="animation-delay:' + (Math.min(index, 10) * 18) + 'ms">' +
       '<div class="station-identity">' +
         '<span class="station-avatar">' + escapeHtml(initials(station.name)) + '</span>' +
         '<div class="station-details">' +
@@ -225,15 +230,54 @@
     renderStations();
   }
 
-  async function playStation(station) {
+  function clearConnectionTimer() {
+    if (connectionTimer !== null) {
+      window.clearTimeout(connectionTimer);
+      connectionTimer = null;
+    }
+  }
+
+  function failPlayback(station, attempt, reason) {
+    if (attempt !== playAttemptId || !currentStation || currentStation.id !== station.id) return;
+    clearConnectionTimer();
+    isLoading = false;
+    failedStationId = station.id;
+    audio.pause();
+    audio.removeAttribute("src");
+    audio.load();
+    streamStatus.textContent = reason === "timeout" ? "سرور رادیو پاسخ نداد" : "پخش این ایستگاه ناموفق بود";
+    updatePlaybackUI();
+    toast(
+      reason === "timeout"
+        ? "اتصال به " + station.name + " بیش از ۱۲ ثانیه طول کشید. منبع رادیو فعلاً پاسخ نمی‌دهد."
+        : "پخش " + station.name + " ناموفق بود. ممکن است سرور اصلی رادیو قطع باشد.",
+      "warn"
+    );
+  }
+
+  function watchConnection(station, attempt) {
+    clearConnectionTimer();
+    connectionTimer = window.setTimeout(() => {
+      if (attempt !== playAttemptId || !currentStation || currentStation.id !== station.id) return;
+      if (!audio.paused && audio.readyState >= 2) return;
+      failPlayback(station, attempt, "timeout");
+    }, 12000);
+  }
+
+  function playStation(station) {
     if (!station) return;
     if (!station.url) {
-      toast("پل امن پخش صدا تنظیم نشده است. فایل radio-config.js را بررسی کن.", "warn");
-      streamStatus.textContent = "پل پخش تنظیم نشده";
+      failedStationId = station.id;
+      streamStatus.textContent = "پل امن پخش تنظیم نشده";
+      renderStations();
+      toast("آدرس پل امن استریم در radio-config.js تنظیم نشده است.", "warn");
       return;
     }
 
     if (currentStation && currentStation.id === station.id && !audio.paused) {
+      clearConnectionTimer();
+      playAttemptId++;
+      isLoading = false;
       audio.pause();
       streamStatus.textContent = "پخش متوقف شد";
       updatePlaybackUI();
@@ -243,45 +287,61 @@
     const attempt = ++playAttemptId;
     const changed = !currentStation || currentStation.id !== station.id;
     currentStation = station;
+    failedStationId = null;
+    clearConnectionTimer();
 
     if (changed) {
       audio.pause();
       audio.src = station.url;
       audio.load();
       updatePlayer();
+    } else {
+      updatePlayer();
     }
 
     isLoading = true;
-    streamStatus.textContent = "اتصال به " + station.name;
+    streamStatus.textContent = "در حال اتصال به " + station.name;
     updatePlaybackUI();
+    watchConnection(station, attempt);
 
+    let playPromise;
     try {
-      await audio.play();
-      if (attempt !== playAttemptId || !currentStation || currentStation.id !== station.id) return;
-      isLoading = false;
-      streamStatus.textContent = "در حال پخش · " + station.name;
-      updatePlaybackUI();
-    } catch (error) {
-      if (attempt !== playAttemptId || !currentStation || currentStation.id !== station.id || error?.name === "AbortError") return;
-      isLoading = false;
-      const code = audio.error ? audio.error.code : "نامشخص";
-      streamStatus.textContent = "پخش در دسترس نیست";
-      updatePlaybackUI();
-      toast("پخش " + station.name + " شروع نشد؛ ممکن است منبع رادیو موقتاً قطع باشد. (" + code + ")", "warn");
+      playPromise = audio.play();
+    } catch (_) {
+      failPlayback(station, attempt, "error");
+      return;
     }
+
+    Promise.resolve(playPromise).then(() => {
+      if (attempt !== playAttemptId || !currentStation || currentStation.id !== station.id) return;
+      if (!audio.paused) {
+        clearConnectionTimer();
+        isLoading = false;
+        streamStatus.textContent = "در حال پخش · " + station.name;
+        updatePlaybackUI();
+      }
+    }).catch(error => {
+      if (attempt !== playAttemptId || !currentStation || currentStation.id !== station.id) return;
+      if (error?.name === "AbortError") return;
+      failPlayback(station, attempt, "error");
+    });
   }
 
   function togglePlayback() {
-    if (!currentStation) { playStation(byId("Welcome.mp3")); return; }
-    if (audio.paused) {
-      if (!audio.src) { playStation(currentStation); return; }
-      audio.play().then(() => {
-        streamStatus.textContent = "در حال پخش · " + currentStation.name;
-      }).catch(() => toast("پخش دوباره‌ی این ایستگاه ممکن نشد.", "warn"));
-    } else {
-      audio.pause();
-      streamStatus.textContent = "پخش متوقف شد";
+    if (!currentStation) {
+      playStation(byId("Welcome.mp3"));
+      return;
     }
+    if (audio.paused) {
+      playStation(currentStation);
+      return;
+    }
+    clearConnectionTimer();
+    playAttemptId++;
+    isLoading = false;
+    audio.pause();
+    streamStatus.textContent = "پخش متوقف شد";
+    updatePlaybackUI();
   }
 
   function stepStation(direction) {
@@ -424,20 +484,28 @@
   });
 
   audio.addEventListener("playing", () => {
+    clearConnectionTimer();
     isLoading = false;
+    failedStationId = null;
     streamStatus.textContent = currentStation ? "در حال پخش · " + currentStation.name : "در حال پخش";
     updatePlaybackUI();
   });
   audio.addEventListener("pause", updatePlaybackUI);
   audio.addEventListener("waiting", () => {
+    if (!currentStation || audio.paused) return;
     isLoading = true;
-    streamStatus.textContent = "در حال بارگذاری صدا…";
+    streamStatus.textContent = "در حال دریافت صدا…";
+    watchConnection(currentStation, playAttemptId);
     updatePlaybackUI();
   });
+  audio.addEventListener("stalled", () => {
+    if (!currentStation || audio.paused) return;
+    streamStatus.textContent = "ارتباط با منبع ناپایدار است…";
+    watchConnection(currentStation, playAttemptId);
+  });
   audio.addEventListener("error", () => {
-    isLoading = false;
-    streamStatus.textContent = "پخش در دسترس نیست";
-    updatePlaybackUI();
+    if (!currentStation || (!isLoading && audio.paused)) return;
+    failPlayback(currentStation, playAttemptId, "error");
   });
 
   audio.volume = 0.8;
