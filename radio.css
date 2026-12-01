@@ -168,6 +168,7 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
 .tone-chill { --tone-bg: #f0f3e7; --tone-fg: #71834d; }
 .tone-classics { --tone-bg: #f5efe8; --tone-fg: #9a7349; }
 .tone-regional { --tone-bg: #f5edf1; --tone-fg: #a06481; }
+.tone-electronic { --tone-bg: #eaf0f6; --tone-fg: #527b9c; }
 .station-details { min-width: 0; display: grid; gap: 2px; }
 .station-category { color: var(--muted); font-size: 9px; }
 .station-details h3 { overflow: hidden; margin: 0; color: var(--ink); font-size: 13px; font-weight: 800; line-height: 1.5; text-overflow: ellipsis; white-space: nowrap; direction: ltr; text-align: right; }
@@ -453,6 +454,7 @@ body {
 .tone-chill { --tone-bg: #354022; --tone-fg: #d5ec8a; }
 .tone-classics { --tone-bg: #49321f; --tone-fg: #f3c58c; }
 .tone-regional { --tone-bg: #48283d; --tone-fg: #f2a9d1; }
+.tone-electronic { --tone-bg: #20384b; --tone-fg: #8bc8f3; }
 .station-details h3 { color: #edf2fb; }
 .station-category { color: #91a0b5; }
 .station-status { color: #8292a8; }
