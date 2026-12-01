@@ -89,6 +89,72 @@ function getMount(pathname: string): string | null {
   return name;
 }
 
+async function waitBeforeRetry(ms: number, signal: AbortSignal): Promise<void> {
+  return new Promise((resolve, reject) => {
+    if (signal.aborted) {
+      reject(new Error("Client disconnected."));
+      return;
+    }
+    const timer = setTimeout(() => {
+      signal.removeEventListener("abort", onAbort);
+      resolve();
+    }, ms);
+    const onAbort = () => {
+      clearTimeout(timer);
+      signal.removeEventListener("abort", onAbort);
+      reject(new Error("Client disconnected."));
+    };
+    signal.addEventListener("abort", onAbort, { once: true });
+  });
+}
+
+async function fetchOriginWithRetry(
+  request: Request,
+  url: string,
+  init: RequestInit,
+): Promise<Response> {
+  const retryDelays = [400, 900];
+  let lastError: unknown = new Error("Radio origin did not respond.");
+
+  for (let attempt = 0; attempt < 3; attempt++) {
+    if (request.signal.aborted) throw new Error("Client disconnected.");
+
+    const controller = new AbortController();
+    const abortFromClient = () => controller.abort(request.signal.reason);
+    request.signal.addEventListener("abort", abortFromClient, { once: true });
+    const connectionTimer = setTimeout(
+      () => controller.abort(new Error("Radio origin connection timed out.")),
+      12_000,
+    );
+
+    try {
+      const response = await fetch(url, {
+        ...init,
+        signal: controller.signal,
+      });
+
+      if ((response.status === 429 || response.status >= 500) && attempt < 2) {
+        lastError = new Error("Radio origin returned HTTP " + response.status + ".");
+        await response.body?.cancel().catch(() => undefined);
+      } else {
+        return response;
+      }
+    } catch (error) {
+      lastError = error;
+      if (request.signal.aborted) throw error;
+    } finally {
+      clearTimeout(connectionTimer);
+      request.signal.removeEventListener("abort", abortFromClient);
+    }
+
+    if (attempt < 2) {
+      await waitBeforeRetry(retryDelays[attempt], request.signal);
+    }
+  }
+
+  throw lastError instanceof Error ? lastError : new Error("Radio origin connection failed.");
+}
+
 async function checkOrigin(mount: string): Promise<Response> {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 15_000);
@@ -192,11 +258,14 @@ Bun.serve({
     if (range) upstreamHeaders.set("Range", range);
 
     try {
-      const upstream = await fetch(UPSTREAM_BASE + encodeURIComponent(mount), {
-        method: request.method,
-        headers: upstreamHeaders,
-        signal: request.signal,
-      });
+      const upstream = await fetchOriginWithRetry(
+        request,
+        UPSTREAM_BASE + encodeURIComponent(mount),
+        {
+          method: request.method,
+          headers: upstreamHeaders,
+        },
+      );
 
       const headers = new Headers(corsHeaders);
       headers.set("Content-Type", upstream.headers.get("content-type") || "audio/mpeg");
