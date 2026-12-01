@@ -619,3 +619,33 @@ body {
   .stations-grid { grid-template-columns: 1fr; }
   .page-heading h1 { font-size: 20px; }
 }
+
+
+/* Performance: keep the full station list cheap to paint and scroll. */
+.station-card {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 104px;
+  animation: none;
+}
+.station-card:hover { transform: none; }
+.station-card, .sidebar-panel, .sidebar-note, .page-heading {
+  text-shadow: none;
+}
+@media (max-width: 760px) {
+  .site-header, .player-bar {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .site-header { background: #101827; }
+  .player-bar { background: #0c131f; }
+  .station-card { box-shadow: none; }
+  .station-card:hover { box-shadow: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
