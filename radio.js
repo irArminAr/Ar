@@ -107,6 +107,9 @@
   let isLoading = false;
   let playAttemptId = 0;
   let connectionTimer = null;
+  let retryTimer = null;
+  let stablePlaybackTimer = null;
+  let playbackRetryCount = 0;
   let failedStationId = null;
 
   const faNumber = value => new Intl.NumberFormat("fa-IR").format(value);
@@ -236,9 +239,58 @@
     }
   }
 
+  function clearRetryTimer() {
+    if (retryTimer !== null) {
+      window.clearTimeout(retryTimer);
+      retryTimer = null;
+    }
+  }
+
   function failPlayback(station, attempt, reason) {
     if (attempt !== playAttemptId || !currentStation || currentStation.id !== station.id) return;
     clearConnectionTimer();
+    if (retryTimer !== null) return;
+
+    const retryDelays = [1200, 3000, 6000];
+    if (playbackRetryCount < retryDelays.length) {
+      const retryNumber = ++playbackRetryCount;
+      isLoading = true;
+      streamStatus.textContent = "ارتباط ناپایدار است؛ تلاش مجدد " + faNumber(retryNumber) + " از ۳…";
+      updatePlaybackUI();
+
+      retryTimer = window.setTimeout(() => {
+        retryTimer = null;
+        if (attempt !== playAttemptId || !currentStation || currentStation.id !== station.id) return;
+
+        audio.pause();
+        audio.src = station.url;
+        audio.load();
+        isLoading = true;
+        streamStatus.textContent = "در حال اتصال مجدد به " + station.name + "…";
+        watchConnection(station, attempt);
+
+        let retryPromise;
+        try {
+          retryPromise = audio.play();
+        } catch (_) {
+          failPlayback(station, attempt, "error");
+          return;
+        }
+
+        Promise.resolve(retryPromise).catch(error => {
+          if (attempt !== playAttemptId || !currentStation || currentStation.id !== station.id) return;
+          if (error?.name === "AbortError") return;
+          failPlayback(station, attempt, "error");
+        });
+      }, retryDelays[retryNumber - 1]);
+      return;
+    }
+
+    clearRetryTimer();
+    if (stablePlaybackTimer !== null) {
+      window.clearTimeout(stablePlaybackTimer);
+      stablePlaybackTimer = null;
+    }
     isLoading = false;
     failedStationId = station.id;
     audio.pause();
@@ -247,9 +299,7 @@
     streamStatus.textContent = reason === "timeout" ? "سرور رادیو پاسخ نداد" : "پخش این ایستگاه ناموفق بود";
     updatePlaybackUI();
     toast(
-      reason === "timeout"
-        ? "اتصال به " + station.name + " بیش از ۴۵ ثانیه طول کشید. منبع رادیو فعلاً پاسخ نمی‌دهد."
-        : "پخش " + station.name + " ناموفق بود. ممکن است سرور اصلی رادیو قطع باشد.",
+      "اتصال به " + station.name + " پس از ۳ تلاش مجدد برقرار نشد. ممکن است منبع اصلی رادیو موقتاً قطع باشد.",
       "warn"
     );
   }
@@ -275,6 +325,12 @@
 
     if (currentStation && currentStation.id === station.id && !audio.paused) {
       clearConnectionTimer();
+      clearRetryTimer();
+      playbackRetryCount = 0;
+      if (stablePlaybackTimer !== null) {
+        window.clearTimeout(stablePlaybackTimer);
+        stablePlaybackTimer = null;
+      }
       playAttemptId++;
       isLoading = false;
       audio.pause();
@@ -283,6 +339,12 @@
       return;
     }
 
+    clearRetryTimer();
+    playbackRetryCount = 0;
+    if (stablePlaybackTimer !== null) {
+      window.clearTimeout(stablePlaybackTimer);
+      stablePlaybackTimer = null;
+    }
     const attempt = ++playAttemptId;
     const changed = !currentStation || currentStation.id !== station.id;
     currentStation = station;
@@ -336,6 +398,12 @@
       return;
     }
     clearConnectionTimer();
+    clearRetryTimer();
+    playbackRetryCount = 0;
+    if (stablePlaybackTimer !== null) {
+      window.clearTimeout(stablePlaybackTimer);
+      stablePlaybackTimer = null;
+    }
     playAttemptId++;
     isLoading = false;
     audio.pause();
@@ -484,8 +552,14 @@
 
   audio.addEventListener("playing", () => {
     clearConnectionTimer();
+    clearRetryTimer();
     isLoading = false;
     failedStationId = null;
+    if (stablePlaybackTimer !== null) window.clearTimeout(stablePlaybackTimer);
+    stablePlaybackTimer = window.setTimeout(() => {
+      if (!audio.paused) playbackRetryCount = 0;
+      stablePlaybackTimer = null;
+    }, 30000);
     streamStatus.textContent = currentStation ? "در حال پخش · " + currentStation.name : "در حال پخش";
     updatePlaybackUI();
   });
