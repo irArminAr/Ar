@@ -97,6 +97,7 @@
 
   const audio = document.getElementById("radio-audio");
   const grid = document.getElementById("stations-grid");
+  const loadMoreButton = document.getElementById("load-more-stations");
   const searchInput = document.getElementById("search-input");
   const emptyState = document.getElementById("empty-state");
   const playerBar = document.getElementById("player-bar");
@@ -115,6 +116,7 @@
   let playbackRetryCount = 0;
   let hasStartedPlaying = false;
   let failedStationId = null;
+  let visibleStationCount = 18;
 
   const faNumber = value => new Intl.NumberFormat("fa-IR").format(value);
   const escapeHtml = value => String(value).replace(/[&<>"']/g, char => ({
@@ -195,7 +197,12 @@
       return matchView && matchGenre && matchQuery;
     });
 
-    grid.innerHTML = filtered.map((station, index) => cardMarkup(station, index)).join("");
+    const visibleStations = filtered.slice(0, visibleStationCount);
+    grid.innerHTML = visibleStations.map((station, index) => cardMarkup(station, index)).join("");
+    loadMoreButton.hidden = filtered.length <= visibleStations.length;
+    if (!loadMoreButton.hidden) {
+      loadMoreButton.textContent = "نمایش " + faNumber(Math.min(18, filtered.length - visibleStations.length)) + " ایستگاه دیگر";
+    }
     emptyState.hidden = filtered.length !== 0;
     document.getElementById("results-count").textContent = faNumber(filtered.length) + " ایستگاه";
     document.getElementById("list-title").textContent = activeView === "favorites"
@@ -457,12 +464,14 @@
   }
 
   function setFilter(filter) {
+    visibleStationCount = 18;
     activeFilter = filter;
     activeView = "all";
     renderStations();
   }
 
   function setView(view) {
+    visibleStationCount = 18;
     activeView = view;
     activeFilter = "All";
     searchTerm = "";
@@ -510,6 +519,11 @@
     } catch (_) { toast("امکان کپی در این مرورگر وجود ندارد.", "warn"); }
   });
 
+  loadMoreButton.addEventListener("click", () => {
+    visibleStationCount += 18;
+    renderStations();
+  });
+
   grid.addEventListener("click", event => {
     const button = event.target.closest("button[data-action]");
     if (!button) return;
@@ -528,11 +542,13 @@
   });
 
   searchInput.addEventListener("input", event => {
+    visibleStationCount = 18;
     searchTerm = event.target.value;
     activeView = "all";
     renderStations();
   });
   document.getElementById("clear-filters").addEventListener("click", () => {
+    visibleStationCount = 18;
     activeView = "all";
     activeFilter = "All";
     searchTerm = "";
