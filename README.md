@@ -1,6 +1,6 @@
 # Ar Music
 
-A clean, responsive, account-free web radio site with 57 live stations.
+A clean, responsive, account-free web radio site with 56 live stations.
 
 ## Website
 
@@ -9,10 +9,10 @@ A clean, responsive, account-free web radio site with 57 live stations.
 
 ## Features
 
-- 57 Icecast MP3 stations; the existing station names and stream mounts are preserved.
+- 56 Icecast MP3 stations; the existing station names and stream mounts are preserved.
 - Persistent in-page audio player with play/pause, previous/next, volume and mute.
 - Search by station name and genre.
-- Six genre categories and a saved-stations view.
+- Seven music-style categories and a saved-stations view.
 - Favorites stored locally in the listener's browser.
 - Responsive layout for desktop, tablet and mobile.
 - Small, reduced-motion-aware interface animations.
