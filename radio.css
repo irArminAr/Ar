@@ -649,3 +649,25 @@ body {
     transition-duration: .01ms !important;
   }
 }
+
+
+.load-more-button {
+  display: block;
+  min-height: 42px;
+  margin: 18px auto 0;
+  padding: 8px 20px;
+  border: 1px solid rgba(167,139,250,.35);
+  border-radius: 10px;
+  background: rgba(167,139,250,.1);
+  color: #d3c7ff;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background .15s ease, border-color .15s ease;
+}
+.load-more-button:hover {
+  border-color: #a78bfa;
+  background: rgba(167,139,250,.18);
+}
+.load-more-button[hidden] { display: none; }
