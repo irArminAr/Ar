@@ -108,8 +108,10 @@
   let playAttemptId = 0;
   let connectionTimer = null;
   let retryTimer = null;
+  let stallTimer = null;
   let stablePlaybackTimer = null;
   let playbackRetryCount = 0;
+  let hasStartedPlaying = false;
   let failedStationId = null;
 
   const faNumber = value => new Intl.NumberFormat("fa-IR").format(value);
@@ -246,9 +248,27 @@
     }
   }
 
+  function clearStallTimer() {
+    if (stallTimer !== null) {
+      window.clearTimeout(stallTimer);
+      stallTimer = null;
+    }
+  }
+
+  function watchStall(station, attempt) {
+    clearStallTimer();
+    stallTimer = window.setTimeout(() => {
+      stallTimer = null;
+      if (attempt !== playAttemptId || !currentStation || currentStation.id !== station.id) return;
+      if (audio.paused || !hasStartedPlaying) return;
+      failPlayback(station, attempt, "stall");
+    }, 12000);
+  }
+
   function failPlayback(station, attempt, reason) {
     if (attempt !== playAttemptId || !currentStation || currentStation.id !== station.id) return;
     clearConnectionTimer();
+    clearStallTimer();
     if (retryTimer !== null) return;
 
     const retryDelays = [1200, 3000, 6000];
@@ -262,6 +282,8 @@
         retryTimer = null;
         if (attempt !== playAttemptId || !currentStation || currentStation.id !== station.id) return;
 
+        hasStartedPlaying = false;
+        clearStallTimer();
         audio.pause();
         audio.src = station.url;
         audio.load();
@@ -292,6 +314,7 @@
       stablePlaybackTimer = null;
     }
     isLoading = false;
+    hasStartedPlaying = false;
     failedStationId = station.id;
     audio.pause();
     audio.removeAttribute("src");
@@ -326,6 +349,8 @@
     if (currentStation && currentStation.id === station.id && !audio.paused) {
       clearConnectionTimer();
       clearRetryTimer();
+      clearStallTimer();
+      hasStartedPlaying = false;
       playbackRetryCount = 0;
       if (stablePlaybackTimer !== null) {
         window.clearTimeout(stablePlaybackTimer);
@@ -340,6 +365,8 @@
     }
 
     clearRetryTimer();
+    clearStallTimer();
+    hasStartedPlaying = false;
     playbackRetryCount = 0;
     if (stablePlaybackTimer !== null) {
       window.clearTimeout(stablePlaybackTimer);
@@ -399,6 +426,8 @@
     }
     clearConnectionTimer();
     clearRetryTimer();
+    clearStallTimer();
+    hasStartedPlaying = false;
     playbackRetryCount = 0;
     if (stablePlaybackTimer !== null) {
       window.clearTimeout(stablePlaybackTimer);
@@ -553,6 +582,8 @@
   audio.addEventListener("playing", () => {
     clearConnectionTimer();
     clearRetryTimer();
+    clearStallTimer();
+    hasStartedPlaying = true;
     isLoading = false;
     failedStationId = null;
     if (stablePlaybackTimer !== null) window.clearTimeout(stablePlaybackTimer);
@@ -563,18 +594,21 @@
     streamStatus.textContent = currentStation ? "در حال پخش · " + currentStation.name : "در حال پخش";
     updatePlaybackUI();
   });
-  audio.addEventListener("pause", updatePlaybackUI);
+  audio.addEventListener("pause", () => {
+    clearStallTimer();
+    updatePlaybackUI();
+  });
   audio.addEventListener("waiting", () => {
     if (!currentStation || audio.paused) return;
     isLoading = true;
     streamStatus.textContent = "در حال دریافت صدا…";
-    // Do not abort an already-started live stream during a temporary buffer stall.
     updatePlaybackUI();
+    if (hasStartedPlaying) watchStall(currentStation, playAttemptId);
   });
   audio.addEventListener("stalled", () => {
     if (!currentStation || audio.paused) return;
-    // Let the browser recover from temporary stalls without cancelling the live stream.
     streamStatus.textContent = "ارتباط با منبع ناپایدار است…";
+    if (hasStartedPlaying) watchStall(currentStation, playAttemptId);
   });
   audio.addEventListener("error", () => {
     if (!currentStation || (!isLoading && audio.paused)) return;
