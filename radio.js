@@ -248,7 +248,7 @@
     updatePlaybackUI();
     toast(
       reason === "timeout"
-        ? "اتصال به " + station.name + " بیش از ۱۸ ثانیه طول کشید. منبع رادیو فعلاً پاسخ نمی‌دهد."
+        ? "اتصال به " + station.name + " بیش از ۴۵ ثانیه طول کشید. منبع رادیو فعلاً پاسخ نمی‌دهد."
         : "پخش " + station.name + " ناموفق بود. ممکن است سرور اصلی رادیو قطع باشد.",
       "warn"
     );
@@ -260,7 +260,7 @@
       if (attempt !== playAttemptId || !currentStation || currentStation.id !== station.id) return;
       if (!audio.paused && audio.readyState >= 2) return;
       failPlayback(station, attempt, "timeout");
-    }, 18000);
+    }, 45000);
   }
 
   function playStation(station) {
@@ -494,13 +494,13 @@
     if (!currentStation || audio.paused) return;
     isLoading = true;
     streamStatus.textContent = "در حال دریافت صدا…";
-    watchConnection(currentStation, playAttemptId);
+    // Do not abort an already-started live stream during a temporary buffer stall.
     updatePlaybackUI();
   });
   audio.addEventListener("stalled", () => {
     if (!currentStation || audio.paused) return;
+    // Let the browser recover from temporary stalls without cancelling the live stream.
     streamStatus.textContent = "ارتباط با منبع ناپایدار است…";
-    watchConnection(currentStation, playAttemptId);
   });
   audio.addEventListener("error", () => {
     if (!currentStation || (!isLoading && audio.paused)) return;
