@@ -265,11 +265,14 @@
   }
 
   function watchStall(station, attempt) {
-    clearStallTimer();
+    // Keep one stall timer: repeated events must not postpone recovery forever.
+    if (stallTimer !== null) return;
     stallTimer = window.setTimeout(() => {
       stallTimer = null;
       if (attempt !== playAttemptId || !currentStation || currentStation.id !== station.id) return;
-      if (audio.paused || !hasStartedPlaying) return;
+      if (audio.paused) return;
+      // Before the first "playing" event, retry even if the browser reports buffered data.
+      if (hasStartedPlaying && audio.readyState >= 3) return;
       failPlayback(station, attempt, "stall");
     }, 12000);
   }
@@ -619,14 +622,18 @@
   audio.addEventListener("waiting", () => {
     if (!currentStation || audio.paused) return;
     isLoading = true;
-    streamStatus.textContent = "در حال دریافت صدا…";
+    streamStatus.textContent = hasStartedPlaying
+      ? "در حال دریافت ادامه‌ی صدا…"
+      : "در انتظار دریافت اولین داده‌ی صوتی…";
     updatePlaybackUI();
-    if (hasStartedPlaying) watchStall(currentStation, playAttemptId);
+    watchStall(currentStation, playAttemptId);
   });
   audio.addEventListener("stalled", () => {
     if (!currentStation || audio.paused) return;
-    streamStatus.textContent = "ارتباط با منبع ناپایدار است…";
-    if (hasStartedPlaying) watchStall(currentStation, playAttemptId);
+    streamStatus.textContent = hasStartedPlaying
+      ? "ارتباط با منبع ناپایدار است؛ در حال بررسی…"
+      : "منبع هنوز داده‌ی صوتی نفرستاده؛ در حال بررسی…";
+    watchStall(currentStation, playAttemptId);
   });
   audio.addEventListener("error", () => {
     if (!currentStation || (!isLoading && audio.paused)) return;
