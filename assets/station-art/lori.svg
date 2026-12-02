@@ -1,6 +1,27 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="840" height="180" viewBox="0 0 840 180">
-<defs><linearGradient id="bg-lori" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#461624"/><stop offset="1" stop-color="#24170a"/></linearGradient><radialGradient id="glow-lori" cx="66%" cy="50%" r="62%"><stop stop-color="#e44471" stop-opacity=".54"/><stop offset="1" stop-color="#e69237" stop-opacity="0"/></radialGradient><pattern id="grid-lori" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#fff" stroke-opacity=".055" stroke-width="1"/></pattern></defs>
-<rect width="840" height="180" fill="url(#bg-lori)"/><rect width="840" height="180" fill="url(#grid-lori)"/><ellipse cx="660" cy="90" rx="255" ry="150" fill="url(#glow-lori)"/><g opacity=".55"><path d="M430 101 l20 -28" stroke="#e69237" stroke-width="2" opacity=".16"/><path d="M477 76 l22 28" stroke="#e69237" stroke-width="2" opacity=".16"/><path d="M524 72 l24 -28" stroke="#e69237" stroke-width="2" opacity=".16"/><path d="M571 79 l26 28" stroke="#e69237" stroke-width="2" opacity=".16"/><path d="M618 46 l28 -28" stroke="#e69237" stroke-width="2" opacity=".16"/><path d="M665 83 l30 28" stroke="#e69237" stroke-width="2" opacity=".16"/><path d="M712 20 l32 -28" stroke="#e69237" stroke-width="2" opacity=".16"/><path d="M759 42 l34 28" stroke="#e69237" stroke-width="2" opacity=".16"/><path d="M806 106 l36 -28" stroke="#e69237" stroke-width="2" opacity=".16"/></g><g fill="none" stroke="#e44471" stroke-width="2" opacity=".4"><path d="M590 12 L670 92 L590 172 M670 12 L750 92 L670 172 M510 92 H790 M630 52 L710 132 M710 52 L630 132"/><circle cx="670" cy="92" r="58"/><circle cx="670" cy="92" r="34"/></g>
-<path d="M0 150 C170 112 240 184 390 146 S650 105 840 148" fill="none" stroke="#e69237" stroke-width="2" opacity=".17"/>
-<text x="805" y="126" text-anchor="end" fill="#fff" fill-opacity=".16" font-family="Arial,Tahoma,sans-serif" font-size="58" font-weight="800" letter-spacing="1">Lori</text>
-<text x="805" y="26" text-anchor="end" fill="#e69237" fill-opacity=".55" font-family="Arial,sans-serif" font-size="12" font-weight="700" letter-spacing="3">AR MUSIC / LIVE</text></svg>
+<defs>
+ <linearGradient id="bg-lori" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#331910"/><stop offset=".55" stop-color="#0b1020"/><stop offset="1" stop-color="#1d1b07"/></linearGradient>
+ <radialGradient id="glow-lori" cx="68%" cy="42%" r="75%"><stop stop-color="#ea7b53" stop-opacity=".55"/><stop offset="1" stop-color="#ea7b53" stop-opacity="0"/></radialGradient>
+ <pattern id="texture-lori" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" stroke="#fff" stroke-opacity=".06" fill="none"/><circle cx="14" cy="14" r="1" fill="#fff" opacity=".06"/></pattern>
+</defs>
+<rect width="840" height="180" fill="url(#bg-lori)"/>
+<rect width="840" height="180" fill="url(#texture-lori)"/>
+<ellipse cx="650" cy="90" rx="280" ry="180" fill="url(#glow-lori)"/>
+<path d="M80 0L-18 145" stroke="#ebdb33" stroke-width="2" opacity=".16"/><path d="M216 0L114 145" stroke="#ea7b53" stroke-width="2" opacity=".16"/><path d="M352 0L283 145" stroke="#ebdb33" stroke-width="2" opacity=".16"/><path d="M488 0L401 145" stroke="#ea7b53" stroke-width="2" opacity=".16"/><path d="M624 0L528 145" stroke="#ebdb33" stroke-width="2" opacity=".16"/><path d="M760 0L659 145" stroke="#ea7b53" stroke-width="2" opacity=".16"/>
+  <defs><pattern id="rug" width="34" height="34" patternUnits="userSpaceOnUse"><path d="M17 0L34 17 17 34 0 17Z" fill="none" stroke="#ea7b53" stroke-width="2" opacity=".6"/><circle cx="17" cy="17" r="5" fill="#ebdb33" opacity=".45"/></pattern></defs>
+  <path d="M0 116L120 56 220 101 345 29 470 106 590 48 715 100 840 38V180H0Z" fill="#0a1120"/>
+  <path d="M0 127L120 72 220 118 345 47 470 121 590 68 715 117 840 57" fill="none" stroke="#ebdb33" stroke-width="4" opacity=".58"/>
+  <rect x="0" y="139" width="840" height="41" fill="url(#rug)" opacity=".75"/>
+  <g transform="translate(640 90) rotate(-17)">
+    <path d="M-80 22Q0 -18 84 22L74 57Q0 20 -74 57Z" fill="#121a29" stroke="#ea7b53" stroke-width="4"/>
+    <path d="M-73 22Q0 -33 75 22" fill="none" stroke="#ebdb33" stroke-width="8"/>
+    <path d="M-54 30L-42 70M-22 19L-16 76M22 19L16 76M54 30L42 70" stroke="#ea7b53" stroke-width="3"/>
+  </g>
+  <g transform="translate(240 98) rotate(24)">
+    <path d="M-10 -78Q-70 -60 -66 12Q-50 67 0 82Q52 65 67 12Q68 -58 10 -78Z" fill="#151321" stroke="#ebdb33" stroke-width="4"/>
+    <path d="M0 -76V80M-50 -40Q0 -60 50 -40M-62 6Q0 -12 62 6" stroke="#ea7b53" stroke-width="3" opacity=".7"/>
+  </g><circle cx="123" cy="13" r="2" fill="#ebdb33" opacity=".22"/><circle cx="260" cy="42" r="3" fill="#ea7b53" opacity=".22"/><circle cx="397" cy="12" r="4" fill="#ebdb33" opacity=".22"/><circle cx="534" cy="73" r="5" fill="#ea7b53" opacity=".22"/><circle cx="671" cy="119" r="2" fill="#ebdb33" opacity=".22"/><circle cx="808" cy="97" r="3" fill="#ea7b53" opacity=".22"/><circle cx="105" cy="42" r="4" fill="#ebdb33" opacity=".22"/><circle cx="242" cy="90" r="5" fill="#ea7b53" opacity=".22"/><circle cx="379" cy="69" r="2" fill="#ebdb33" opacity=".22"/><circle cx="516" cy="74" r="3" fill="#ea7b53" opacity=".22"/><circle cx="653" cy="92" r="4" fill="#ebdb33" opacity=".22"/><circle cx="790" cy="57" r="5" fill="#ea7b53" opacity=".22"/><circle cx="87" cy="55" r="2" fill="#ebdb33" opacity=".22"/><circle cx="224" cy="129" r="3" fill="#ea7b53" opacity=".22"/><circle cx="361" cy="122" r="4" fill="#ebdb33" opacity=".22"/><circle cx="498" cy="74" r="5" fill="#ea7b53" opacity=".22"/><circle cx="635" cy="125" r="2" fill="#ebdb33" opacity=".22"/><circle cx="772" cy="46" r="3" fill="#ea7b53" opacity=".22"/><circle cx="69" cy="22" r="4" fill="#ebdb33" opacity=".22"/><circle cx="206" cy="86" r="5" fill="#ea7b53" opacity=".22"/><circle cx="343" cy="73" r="2" fill="#ebdb33" opacity=".22"/><circle cx="480" cy="22" r="3" fill="#ea7b53" opacity=".22"/>
+<path d="M0 164Q130 141 250 163T500 158T840 160V180H0Z" fill="#050813" opacity=".45"/>
+<text x="812" y="130" text-anchor="end" fill="#fff" fill-opacity=".12" font-family="Arial,Tahoma,sans-serif" font-size="50" font-weight="800" letter-spacing="1">Lori</text>
+<text x="812" y="24" text-anchor="end" fill="#ebdb33" fill-opacity=".46" font-family="Arial,sans-serif" font-size="12" font-weight="700" letter-spacing="3">AR MUSIC · 37</text>
+</svg>

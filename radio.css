@@ -689,7 +689,7 @@ body {
   inset: 0;
   overflow: hidden;
   pointer-events: none;
-  opacity: .68;
+  opacity: .82;
   transition: opacity .18s ease;
 }
 .station-art img {
@@ -704,10 +704,10 @@ body {
   z-index: 1;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(90deg, rgba(10,15,28,.58) 0%, rgba(10,15,28,.36) 52%, rgba(10,15,28,.78) 100%);
+  background: linear-gradient(90deg, rgba(8,12,24,.34) 0%, rgba(8,12,24,.25) 52%, rgba(8,12,24,.52) 100%);
 }
 .station-card.is-playing::before {
-  background: linear-gradient(90deg, rgba(8,19,29,.48) 0%, rgba(8,19,29,.25) 52%, rgba(8,19,29,.70) 100%);
+  background: linear-gradient(90deg, rgba(8,15,24,.25) 0%, rgba(8,15,24,.18) 52%, rgba(8,15,24,.42) 100%);
 }
 .station-card:hover .station-art { opacity: .88; }
 .station-identity, .station-actions {

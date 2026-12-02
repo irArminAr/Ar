@@ -1,6 +1,27 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="840" height="180" viewBox="0 0 840 180">
-<defs><linearGradient id="bg-bandari" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#461628"/><stop offset="1" stop-color="#24130a"/></linearGradient><radialGradient id="glow-bandari" cx="66%" cy="50%" r="62%"><stop stop-color="#e4447e" stop-opacity=".54"/><stop offset="1" stop-color="#e67537" stop-opacity="0"/></radialGradient><pattern id="grid-bandari" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#fff" stroke-opacity=".055" stroke-width="1"/></pattern></defs>
-<rect width="840" height="180" fill="url(#bg-bandari)"/><rect width="840" height="180" fill="url(#grid-bandari)"/><ellipse cx="660" cy="90" rx="255" ry="150" fill="url(#glow-bandari)"/><g opacity=".55"><path d="M430 75 l20 -28" stroke="#e67537" stroke-width="2" opacity=".16"/><path d="M477 18 l22 28" stroke="#e67537" stroke-width="2" opacity=".16"/><path d="M524 88 l24 -28" stroke="#e67537" stroke-width="2" opacity=".16"/><path d="M571 87 l26 28" stroke="#e67537" stroke-width="2" opacity=".16"/><path d="M618 50 l28 -28" stroke="#e67537" stroke-width="2" opacity=".16"/><path d="M665 85 l30 28" stroke="#e67537" stroke-width="2" opacity=".16"/><path d="M712 66 l32 -28" stroke="#e67537" stroke-width="2" opacity=".16"/><path d="M759 65 l34 28" stroke="#e67537" stroke-width="2" opacity=".16"/><path d="M806 73 l36 -28" stroke="#e67537" stroke-width="2" opacity=".16"/></g><g fill="none" stroke="#e4447e" stroke-width="2" opacity=".4"><path d="M590 12 L670 92 L590 172 M670 12 L750 92 L670 172 M510 92 H790 M630 52 L710 132 M710 52 L630 132"/><circle cx="670" cy="92" r="58"/><circle cx="670" cy="92" r="34"/></g>
-<path d="M0 150 C170 112 240 184 390 146 S650 105 840 148" fill="none" stroke="#e67537" stroke-width="2" opacity=".17"/>
-<text x="805" y="126" text-anchor="end" fill="#fff" fill-opacity=".16" font-family="Arial,Tahoma,sans-serif" font-size="58" font-weight="800" letter-spacing="1">Bandari</text>
-<text x="805" y="26" text-anchor="end" fill="#e67537" fill-opacity=".55" font-family="Arial,sans-serif" font-size="12" font-weight="700" letter-spacing="3">AR MUSIC / LIVE</text></svg>
+<defs>
+ <linearGradient id="bg-bandari" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#331310"/><stop offset=".55" stop-color="#0b1020"/><stop offset="1" stop-color="#1d1807"/></linearGradient>
+ <radialGradient id="glow-bandari" cx="61%" cy="42%" r="75%"><stop stop-color="#ea5f53" stop-opacity=".55"/><stop offset="1" stop-color="#ea5f53" stop-opacity="0"/></radialGradient>
+ <pattern id="texture-bandari" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" stroke="#fff" stroke-opacity=".06" fill="none"/><circle cx="14" cy="14" r="1" fill="#fff" opacity=".06"/></pattern>
+</defs>
+<rect width="840" height="180" fill="url(#bg-bandari)"/>
+<rect width="840" height="180" fill="url(#texture-bandari)"/>
+<ellipse cx="650" cy="90" rx="280" ry="180" fill="url(#glow-bandari)"/>
+<path d="M80 0L66 145" stroke="#ebc033" stroke-width="2" opacity=".16"/><path d="M216 0L226 145" stroke="#ea5f53" stroke-width="2" opacity=".16"/><path d="M352 0L374 145" stroke="#ebc033" stroke-width="2" opacity=".16"/><path d="M488 0L481 145" stroke="#ea5f53" stroke-width="2" opacity=".16"/><path d="M624 0L603 145" stroke="#ebc033" stroke-width="2" opacity=".16"/><path d="M760 0L767 145" stroke="#ea5f53" stroke-width="2" opacity=".16"/>
+  <defs><pattern id="rug" width="34" height="34" patternUnits="userSpaceOnUse"><path d="M17 0L34 17 17 34 0 17Z" fill="none" stroke="#ea5f53" stroke-width="2" opacity=".6"/><circle cx="17" cy="17" r="5" fill="#ebc033" opacity=".45"/></pattern></defs>
+  <path d="M0 116L120 56 220 101 345 29 470 106 590 48 715 100 840 38V180H0Z" fill="#0a1120"/>
+  <path d="M0 127L120 72 220 118 345 47 470 121 590 68 715 117 840 57" fill="none" stroke="#ebc033" stroke-width="4" opacity=".58"/>
+  <rect x="0" y="139" width="840" height="41" fill="url(#rug)" opacity=".75"/>
+  <g transform="translate(640 90) rotate(-17)">
+    <path d="M-80 22Q0 -18 84 22L74 57Q0 20 -74 57Z" fill="#121a29" stroke="#ea5f53" stroke-width="4"/>
+    <path d="M-73 22Q0 -33 75 22" fill="none" stroke="#ebc033" stroke-width="8"/>
+    <path d="M-54 30L-42 70M-22 19L-16 76M22 19L16 76M54 30L42 70" stroke="#ea5f53" stroke-width="3"/>
+  </g>
+  <g transform="translate(240 98) rotate(24)">
+    <path d="M-10 -78Q-70 -60 -66 12Q-50 67 0 82Q52 65 67 12Q68 -58 10 -78Z" fill="#151321" stroke="#ebc033" stroke-width="4"/>
+    <path d="M0 -76V80M-50 -40Q0 -60 50 -40M-62 6Q0 -12 62 6" stroke="#ea5f53" stroke-width="3" opacity=".7"/>
+  </g><circle cx="791" cy="81" r="2" fill="#ebc033" opacity=".22"/><circle cx="88" cy="76" r="3" fill="#ea5f53" opacity=".22"/><circle cx="225" cy="89" r="4" fill="#ebc033" opacity=".22"/><circle cx="362" cy="111" r="5" fill="#ea5f53" opacity=".22"/><circle cx="499" cy="18" r="2" fill="#ebc033" opacity=".22"/><circle cx="636" cy="107" r="3" fill="#ea5f53" opacity=".22"/><circle cx="773" cy="107" r="4" fill="#ebc033" opacity=".22"/><circle cx="70" cy="122" r="5" fill="#ea5f53" opacity=".22"/><circle cx="207" cy="25" r="2" fill="#ebc033" opacity=".22"/><circle cx="344" cy="52" r="3" fill="#ea5f53" opacity=".22"/><circle cx="481" cy="21" r="4" fill="#ebc033" opacity=".22"/><circle cx="618" cy="21" r="5" fill="#ea5f53" opacity=".22"/><circle cx="755" cy="97" r="2" fill="#ebc033" opacity=".22"/><circle cx="52" cy="30" r="3" fill="#ea5f53" opacity=".22"/><circle cx="189" cy="72" r="4" fill="#ebc033" opacity=".22"/><circle cx="326" cy="109" r="5" fill="#ea5f53" opacity=".22"/><circle cx="463" cy="23" r="2" fill="#ebc033" opacity=".22"/><circle cx="600" cy="55" r="3" fill="#ea5f53" opacity=".22"/><circle cx="737" cy="27" r="4" fill="#ebc033" opacity=".22"/><circle cx="34" cy="88" r="5" fill="#ea5f53" opacity=".22"/><circle cx="171" cy="14" r="2" fill="#ebc033" opacity=".22"/><circle cx="308" cy="53" r="3" fill="#ea5f53" opacity=".22"/>
+<path d="M0 164Q130 141 250 163T500 158T840 160V180H0Z" fill="#050813" opacity=".45"/>
+<text x="812" y="130" text-anchor="end" fill="#fff" fill-opacity=".12" font-family="Arial,Tahoma,sans-serif" font-size="50" font-weight="800" letter-spacing="1">Bandari</text>
+<text x="812" y="24" text-anchor="end" fill="#ebc033" fill-opacity=".46" font-family="Arial,sans-serif" font-size="12" font-weight="700" letter-spacing="3">AR MUSIC · 26</text>
+</svg>
