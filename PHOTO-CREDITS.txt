@@ -1,0 +1,10 @@
+IMAGE CREDITS
+
+Persian Pop group artwork:
+- File: «هنرمندان محبوب قبل از انقلاب.jpg» (1973 magazine image)
+- Source: Wikimedia Commons
+- File page: https://commons.wikimedia.org/wiki/File:%D9%87%D9%86%D8%B1%D9%85%D9%86%D8%AF%D8%A7%D9%86_%D9%85%D8%AD%D8%A8%D9%88%D8%A8_%D9%82%D8%A8%D9%84_%D8%A7%D8%B2_%D8%A7%D9%86%D9%82%D9%84%D8%A7%D8%A8.jpg
+- The Commons file page lists the image as public domain in Iran.
+- The station player uses the image as an optional remote image and falls back to bundled local cover art if it cannot be fetched.
+
+Bundled local station-cover images are included in assets/station-covers.

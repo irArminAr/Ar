@@ -5,10 +5,14 @@ on:
     branches: [main]
     paths:
       - "index.html"
+      - "about.html"
+      - "about.css"
+      - "PHOTO-CREDITS.txt"
       - "radio.css"
       - "radio.js"
       - "radio-config.js"
       - "assets/station-art/**"
+      - "assets/station-covers/**"
       - ".github/workflows/package-infinityfree.yml"
 
 permissions:
@@ -20,10 +24,8 @@ jobs:
     steps:
       - name: Checkout Ar Music
         uses: actions/checkout@v4
-
       - name: Validate JavaScript syntax
         run: node --check radio.js
-
       - name: Prepare upload instructions
         run: |
           cat > UPLOAD-INSTRUCTIONS.txt <<'EOF'
@@ -32,27 +34,25 @@ jobs:
           1. Open File Manager and enter htdocs.
           2. Upload these files and folders into htdocs:
              - index.html
-             - radio.css
-             - radio.js
-             - radio-config.js
-             - assets/station-art/ (keep the folder structure)
-          3. Make sure index.html is directly inside htdocs, not inside
-             another nested folder.
-          4. The stream bridge URL is already configured in radio-config.js.
-             The bridge remains hosted separately on Railway for now.
-          5. Do not upload the bridge/ or cloudflare/ source folders to
-             InfinityFree. This is static website hosting.
+             - about.html and about.css
+             - radio.css, radio.js, radio-config.js
+             - PHOTO-CREDITS.txt
+             - assets/station-covers/ (keep the folder structure)
+             - assets/station-art/ (legacy artwork fallback)
+          3. Make sure index.html is directly inside htdocs.
+          4. The stream bridge URL is configured in radio-config.js.
+             The bridge remains hosted separately on Railway.
+          5. Do not upload bridge/ or cloudflare/ source folders.
 
-          No Python, Node.js, Bun, database, or installation is required
-          to host these website files.
+          No Python, Node.js, database, or installation is required
+          to host these static website files.
           EOF
-
       - name: Create upload ZIP
         run: |
-          zip -r -9 Ar-Music-InfinityFree.zip index.html radio.css radio.js radio-config.js assets/station-art UPLOAD-INSTRUCTIONS.txt
+          zip -r -9 Ar-Music-InfinityFree.zip index.html about.html about.css radio.css radio.js radio-config.js PHOTO-CREDITS.txt assets/station-covers assets/station-art UPLOAD-INSTRUCTIONS.txt
           unzip -l Ar-Music-InfinityFree.zip
+          test "$(unzip -Z1 Ar-Music-InfinityFree.zip | grep -c '^assets/station-covers/.*\.webp$')" -eq 8
           test "$(unzip -Z1 Ar-Music-InfinityFree.zip | grep -c '^assets/station-art/.*\.svg$')" -eq 56
-
       - name: Upload ZIP artifact
         uses: actions/upload-artifact@v4
         with:

@@ -724,3 +724,87 @@ body {
     background: linear-gradient(90deg, rgba(10,15,28,.58), rgba(10,15,28,.42) 60%, rgba(10,15,28,.78));
   }
 }
+
+
+/* Photographic wide station banners, matching the violet Ar Music redesign. */
+.station-card {
+  min-height: 104px;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 14px;
+  border: 1px solid rgba(181, 111, 255, .30);
+  background: linear-gradient(115deg, #10091e 0%, #17102a 52%, #080713 100%);
+}
+.station-art {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 1;
+}
+.station-art img {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: block;
+  width: 66%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 32%;
+  filter: saturate(1.17) contrast(1.08);
+}
+.station-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(7,4,16,.96) 0%, rgba(10,5,21,.78) 28%, rgba(10,5,21,.28) 58%, rgba(5,3,12,.55) 100%);
+}
+.station-card::before {
+  background: linear-gradient(90deg, rgba(7,4,16,.28), rgba(7,4,16,.08) 58%, rgba(7,4,16,.38));
+}
+.station-identity, .station-actions {
+  position: relative;
+  z-index: 2;
+}
+.station-avatar {
+  border: 1px solid rgba(218, 172, 255, .3);
+  background: linear-gradient(145deg, rgba(143,43,229,.76), rgba(41,14,72,.92));
+  box-shadow: 0 0 16px rgba(153,64,255,.25);
+}
+.station-card.is-playing {
+  border-color: rgba(195, 115, 255, .75);
+  box-shadow: 0 0 25px rgba(148, 51, 255, .20);
+}
+.player-art {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: linear-gradient(135deg,#291044,#080612);
+}
+.player-art img {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 30%;
+  opacity: .84;
+}
+.player-art::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(90deg,rgba(8,3,16,.2),rgba(8,3,16,.66));
+}
+@media (max-width: 760px) {
+  .station-card { min-height: 94px; }
+  .station-art img { width: 74%; object-position: center 28%; }
+  .station-art::after { background: linear-gradient(90deg,rgba(7,4,16,.92),rgba(10,5,21,.66) 36%,rgba(5,3,12,.35) 70%,rgba(5,3,12,.55)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .station-card, .station-art { transition: none !important; }
+}
