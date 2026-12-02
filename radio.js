@@ -254,10 +254,10 @@
     grid.innerHTML = visibleStations.map((station, index) => cardMarkup(station, index)).join("");
     loadMoreButton.hidden = filtered.length <= visibleStations.length;
     if (!loadMoreButton.hidden) {
-      loadMoreButton.textContent = "SHOW " + formatNumber(Math.min(18, filtered.length - visibleStations.length)) + "" MORE STATIONS";
+      loadMoreButton.textContent = "SHOW " + formatNumber(Math.min(18, filtered.length - visibleStations.length)) + " MORE STATIONS";
     }
     emptyState.hidden = filtered.length !== 0;
-    document.getElementById("results-count").textContent = formatNumber(filtered.length) + "" STATIONS";
+    document.getElementById("results-count").textContent = formatNumber(filtered.length) + " STATIONS";
     document.getElementById("list-title").textContent = activeView === "favorites"
       ? "My Favorites"
       : (activeFilter === "All" ? "All Stations" : (genreLabels[activeFilter] || activeFilter));
