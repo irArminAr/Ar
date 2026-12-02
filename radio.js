@@ -1,11 +1,11 @@
 (() => {
   "use strict";
 
-  const DIRECT_STREAM_BASE = "http://46.38.138.69:9000/";
   const STREAM_PROXY_BASE = String(window.NOVA_RADIO_CONFIG?.STREAM_PROXY_BASE || "").trim().replace(/\/+$/, "");
+  // Only the HTTPS bridge is exposed to the browser; the origin server remains upstream.
   const streamUrlFor = mount => STREAM_PROXY_BASE
     ? STREAM_PROXY_BASE + "/" + encodeURIComponent(mount)
-    : (location.protocol === "https:" ? null : DIRECT_STREAM_BASE + mount);
+    : null;
 
   const rows = [
     ["8D","8D.mp3","Chill & Ambient"],
@@ -72,7 +72,6 @@
     mount: row[1],
     genre: row[2],
     url: streamUrlFor(row[1]),
-    directUrl: DIRECT_STREAM_BASE + row[1],
     number: String(index + 1).padStart(2, "0")
   }));
 
@@ -95,8 +94,55 @@
     "Regional": "موسیقی محلی و منطقه‌ای"
   };
 
+  // Artist images are preferred when available; every station still has a bundled local fallback.
+  const persianPopLegendsArt = "https://commons.wikimedia.org/wiki/Special:FilePath/%D9%87%D9%86%D8%B1%D9%85%D9%86%D8%AF%D8%A7%D9%86_%D9%85%D8%AD%D8%A8%D9%88%D8%A8_%D9%82%D8%A8%D9%84_%D8%A7%D8%B2_%D8%A7%D9%86%D9%82%D9%84%D8%A7%D8%A8.jpg?width=1280";
+  const stationArtUrls = {
+    "RadioJavan.mp3": persianPopLegendsArt,
+    "pop.mp3": persianPopLegendsArt,
+    "romantic.mp3": persianPopLegendsArt,
+    "old.mp3": persianPopLegendsArt,
+    "GodPoori.mp3": "https://axpert.ir/wp-content/uploads/2025/09/Rapper-10-1024x1024.webp",
+    "Dariush.mp3": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/28/99/c7/2899c7a8-f929-bded-8cf3-6d416988d939/pr_source.png/776x776bb.jpg",
+    "TmBax.mp3": "https://assets.rjassets.com/static/artists/photos/tm-bax-3dd0896a002e134-photo.jpg",
+    "Vinak_Music.mp3": "https://i1.sndcdn.com/artworks-8iz782TLRtPLOtyO-q4iJoQ-t1080x1080.jpg",
+    "amirtataloo.mp3": "https://www.navahang.com/images/2023/11/Amir-Tataloo.jpg",
+    "Mahyar.mp3": "https://assets.rjassets.com/static/artists/photos/mahyar-13a589fad546986-photo.jpg",
+    "Sogand.mp3": "https://play.radiojavan.com/api/image-proxy/image/static/artists/photos/sogand-7f46941fa83ffca-photo.jpg",
+    "catchybeatz.mp3": "https://assets.rjassets.com/static/artists/photos/catchybeatz-b06194697678e2e-photo.jpg",
+    "fadaei.mp3": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/04/8a/ad/048aad85-f619-5590-ad77-cc52deedcfac/198595752616.jpg/800x800cc.jpg",
+    "rezapishro.mp3": "https://www.topnaz.com/wp-content/uploads/2023/10/%D8%A8%DB%8C%D9%88%DA%AF%D8%B1%D8%A7%D9%81%DB%8C-%D8%B1%D8%B6%D8%A7-%D9%BE%DB%8C%D8%B4%D8%B1%D9%88.jpg",
+    "saaren.mp3": "https://www.navahang.com/images/2024/10/Saaren.jpg",
+    "yas.mp3": "https://www.navahang.com/images/2023/11/Yas.jpg"
+  };
+  const coverPools = {
+    "Rap & Hip-Hop": ["urban-mc.webp","rap-hooded.webp","vinyl-dj.webp","dj-stage.webp"],
+    "Persian Pop": ["classic-vocalist.webp","urban-mc.webp"],
+    "Classics": ["classic-vocalist.webp","vinyl-dj.webp"],
+    "International": ["global-city.webp","dj-stage.webp"],
+    "Chill & Ambient": ["chill-headphones.webp","vinyl-dj.webp"],
+    "Electronic & Dance": ["dj-stage.webp","vinyl-dj.webp"],
+    "Regional": ["regional-instruments.webp","global-city.webp"]
+  };
+  function localCoverForStation(station) {
+    const pool = coverPools[station.genre] || coverPools["Rap & Hip-Hop"];
+    const sameGenreIndex = stations.filter(item => item.genre === station.genre).findIndex(item => item.id === station.id);
+    return "./assets/station-covers/" + pool[Math.max(0, sameGenreIndex) % pool.length];
+  }
+  function handleArtworkError(event) {
+    const image = event.target;
+    if (!(image instanceof HTMLImageElement) || !image.dataset.fallback) return;
+    if (image.dataset.fallbackTried !== "1") {
+      image.dataset.fallbackTried = "1";
+      image.src = image.dataset.fallback;
+    } else {
+      image.remove();
+    }
+  }
+
   const audio = document.getElementById("radio-audio");
   const grid = document.getElementById("stations-grid");
+  grid.addEventListener("error", handleArtworkError, true);
+  document.getElementById("player-art").addEventListener("error", handleArtworkError, true);
   const loadMoreButton = document.getElementById("load-more-stations");
   const searchInput = document.getElementById("search-input");
   const emptyState = document.getElementById("empty-state");
@@ -170,10 +216,10 @@
       ? (isLoading ? "در حال اتصال" : (!audio.paused ? "در حال پخش" : (failed ? "منبع پاسخ نمی‌دهد" : "آماده پخش")))
       : "رادیو آنلاین";
     const title = escapeHtml(station.name);
-    const artFile = station.mount.replace(/\.mp3$/i, "").toLowerCase().replace(/[^a-z0-9_-]/g, "-");
-    const artPath = "./assets/station-art/" + artFile + ".svg";
+    const fallbackArt = localCoverForStation(station);
+    const artPath = stationArtUrls[station.mount] || fallbackArt;
     return '<article class="station-card ' + tone(station.genre) + (playing ? ' is-playing' : '') + (failed ? ' is-error' : '') + '" data-id="' + escapeHtml(station.id) + '" style="animation-delay:' + (Math.min(index, 10) * 18) + 'ms">' +
-      '<span class="station-art" aria-hidden="true"><img src="' + escapeHtml(artPath) + '" alt="" width="840" height="180" loading="lazy" decoding="async" fetchpriority="low"></span>' +
+      '<span class="station-art" aria-hidden="true"><img src="' + escapeHtml(artPath) + '" data-fallback="' + escapeHtml(fallbackArt) + '" alt="" width="840" height="210" loading="lazy" decoding="async" fetchpriority="low" referrerpolicy="no-referrer"></span>' +
       '<div class="station-identity">' +
         '<span class="station-avatar">' + escapeHtml(initials(station.name)) + '</span>' +
         '<div class="station-details">' +
@@ -227,7 +273,9 @@
     document.getElementById("player-subtitle").textContent = (genreLabels[currentStation.genre] || currentStation.genre) + " · پخش زنده";
     const art = document.getElementById("player-art");
     art.className = "player-art " + tone(currentStation.genre);
-    art.innerHTML = "<span>" + escapeHtml(initials(currentStation.name)) + "</span>";
+    const fallbackArt = localCoverForStation(currentStation);
+    const playerArtUrl = stationArtUrls[currentStation.mount] || fallbackArt;
+    art.innerHTML = '<img src="' + escapeHtml(playerArtUrl) + '" data-fallback="' + escapeHtml(fallbackArt) + '" alt="" decoding="async" fetchpriority="high" referrerpolicy="no-referrer"><span>' + escapeHtml(initials(currentStation.name)) + '</span>';
     const favorite = favorites.has(currentStation.id);
     const favoriteButton = document.getElementById("current-favorite");
     favoriteButton.textContent = favorite ? "♥" : "♡";
