@@ -170,7 +170,10 @@
       ? (isLoading ? "در حال اتصال" : (!audio.paused ? "در حال پخش" : (failed ? "منبع پاسخ نمی‌دهد" : "آماده پخش")))
       : "رادیو آنلاین";
     const title = escapeHtml(station.name);
+    const artFile = station.mount.replace(/\.mp3$/i, "").toLowerCase().replace(/[^a-z0-9_-]/g, "-");
+    const artPath = "./assets/station-art/" + artFile + ".svg";
     return '<article class="station-card ' + tone(station.genre) + (playing ? ' is-playing' : '') + (failed ? ' is-error' : '') + '" data-id="' + escapeHtml(station.id) + '" style="animation-delay:' + (Math.min(index, 10) * 18) + 'ms">' +
+      '<span class="station-art" aria-hidden="true"><img src="' + escapeHtml(artPath) + '" alt="" width="840" height="180" loading="lazy" decoding="async" fetchpriority="low"></span>' +
       '<div class="station-identity">' +
         '<span class="station-avatar">' + escapeHtml(initials(station.name)) + '</span>' +
         '<div class="station-details">' +
