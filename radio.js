@@ -565,14 +565,6 @@
     audio.muted = !audio.muted;
     document.getElementById("mute-button").textContent = audio.muted ? "◌" : "◖";
   });
-  document.getElementById("copy-button").addEventListener("click", async () => {
-    if (!currentStation) { toast("اول یک ایستگاه را انتخاب کن."); return; }
-    try {
-      await copyText(currentStation.url || currentStation.directUrl);
-      toast("لینک استریم کپی شد.");
-    } catch (_) { toast("امکان کپی در این مرورگر وجود ندارد.", "warn"); }
-  });
-
   loadMoreButton.addEventListener("click", () => {
     visibleStationCount += 18;
     renderStations();
