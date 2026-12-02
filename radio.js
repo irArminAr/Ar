@@ -85,13 +85,13 @@
     "Regional": "tone-regional"
   };
   const genreLabels = {
-    "Rap & Hip-Hop": "رپ و هیپ‌هاپ",
-    "Persian Pop": "پاپ فارسی و هیت‌ها",
-    "Classics": "کلاسیک و نوستالژی",
-    "International": "موسیقی بین‌الملل",
-    "Chill & Ambient": "چیل، امبینت و لوفای",
-    "Electronic & Dance": "الکترونیک و دنس",
-    "Regional": "موسیقی محلی و منطقه‌ای"
+    "Rap & Hip-Hop": "Rap & Hip-Hop",
+    "Persian Pop": "Persian Pop",
+    "Classics": "Classics",
+    "International": "World Music",
+    "Chill & Ambient": "Chill & Lo-fi",
+    "Electronic & Dance": "Electronic & Dance",
+    "Regional": "Regional Music"
   };
 
   // Artist images are preferred when available; every station still has a bundled local fallback.
@@ -148,6 +148,9 @@
   const emptyState = document.getElementById("empty-state");
   const playerBar = document.getElementById("player-bar");
   const streamStatus = document.getElementById("stream-status");
+  const volumeSlider = document.getElementById("volume-slider");
+  const volumeValue = document.getElementById("volume-value");
+  const muteButton = document.getElementById("mute-button");
   const favorites = new Set();
   let currentStation = null;
   let activeFilter = "All";
@@ -163,8 +166,9 @@
   let hasStartedPlaying = false;
   let failedStationId = null;
   let visibleStationCount = 18;
+  let lastAudibleVolume = 0.5;
 
-  const faNumber = value => new Intl.NumberFormat("fa-IR").format(value);
+  const formatNumber = value => new Intl.NumberFormat("en-US").format(value);
   const escapeHtml = value => String(value).replace(/[&<>"']/g, char => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
   }[char]));
@@ -186,7 +190,7 @@
 
   function saveFavorites() {
     try { localStorage.setItem("ar-music-favorites", JSON.stringify(Array.from(favorites))); } catch (_) {}
-    const count = faNumber(favorites.size);
+    const count = formatNumber(favorites.size);
     document.getElementById("favorite-count").textContent = count;
     document.getElementById("mobile-favorite-count").textContent = count;
   }
@@ -204,7 +208,7 @@
     const counts = { All: stations.length };
     stations.forEach(station => { counts[station.genre] = (counts[station.genre] || 0) + 1; });
     document.querySelectorAll("[data-count-for]").forEach(node => {
-      node.textContent = faNumber(counts[node.dataset.countFor] || 0);
+      node.textContent = formatNumber(counts[node.dataset.countFor] || 0);
     });
   }
 
@@ -213,8 +217,8 @@
     const favorite = favorites.has(station.id);
     const failed = failedStationId === station.id;
     const status = playing
-      ? (isLoading ? "در حال اتصال" : (!audio.paused ? "در حال پخش" : (failed ? "منبع پاسخ نمی‌دهد" : "آماده پخش")))
-      : "رادیو آنلاین";
+      ? (isLoading ? "Connecting" : (!audio.paused ? "Playing" : (failed ? "Source unavailable" : "Ready")))
+      : "LIVE RADIO";
     const title = escapeHtml(station.name);
     const fallbackArt = localCoverForStation(station);
     const artPath = stationArtUrls[station.mount] || fallbackArt;
@@ -229,8 +233,8 @@
         '</div>' +
       '</div>' +
       '<div class="station-actions">' +
-        '<button class="station-favorite' + (favorite ? ' active' : '') + '" type="button" data-action="favorite" data-id="' + escapeHtml(station.id) + '" aria-label="' + (favorite ? 'حذف از علاقه‌مندی‌ها' : 'افزودن به علاقه‌مندی‌ها') + '" title="' + (favorite ? 'حذف از علاقه‌مندی‌ها' : 'افزودن به علاقه‌مندی‌ها') + '">' + (favorite ? '♥' : '♡') + '</button>' +
-        '<button class="station-play" type="button" data-action="play" data-id="' + escapeHtml(station.id) + '" aria-label="پخش ' + title + '" title="پخش ' + title + '">' + (playing && !audio.paused ? 'Ⅱ' : '▶') + '</button>' +
+        '<button class="station-favorite' + (favorite ? ' active' : '') + '" type="button" data-action="favorite" data-id="' + escapeHtml(station.id) + '" aria-label="' + (favorite ? 'Remove from favorites' : 'Add to favorites') + '" title="' + (favorite ? 'Remove from favorites' : 'Add to favorites') + '">' + (favorite ? '♥' : '♡') + '</button>' +
+        '<button class="station-play" type="button" data-action="play" data-id="' + escapeHtml(station.id) + '" aria-label="Play ' + title + '" title="Play ' + title + '">' + (playing && !audio.paused ? 'Ⅱ' : '▶') + '</button>' +
       '</div>' +
     '</article>';
   }
@@ -250,13 +254,13 @@
     grid.innerHTML = visibleStations.map((station, index) => cardMarkup(station, index)).join("");
     loadMoreButton.hidden = filtered.length <= visibleStations.length;
     if (!loadMoreButton.hidden) {
-      loadMoreButton.textContent = "نمایش " + faNumber(Math.min(18, filtered.length - visibleStations.length)) + " ایستگاه دیگر";
+      loadMoreButton.textContent = "SHOW " + formatNumber(Math.min(18, filtered.length - visibleStations.length)) + "" MORE STATIONS";
     }
     emptyState.hidden = filtered.length !== 0;
-    document.getElementById("results-count").textContent = faNumber(filtered.length) + " ایستگاه";
+    document.getElementById("results-count").textContent = formatNumber(filtered.length) + "" STATIONS";
     document.getElementById("list-title").textContent = activeView === "favorites"
-      ? "ایستگاه‌های محبوب من"
-      : (activeFilter === "All" ? "همه ایستگاه‌ها" : (genreLabels[activeFilter] || activeFilter));
+      ? "My Favorites"
+      : (activeFilter === "All" ? "All Stations" : (genreLabels[activeFilter] || activeFilter));
 
     document.querySelectorAll("[data-filter]").forEach(button => {
       button.classList.toggle("active", button.dataset.filter === activeFilter);
@@ -269,8 +273,10 @@
 
   function updatePlayer() {
     if (!currentStation) return;
+    playerBar.classList.add("has-station");
+    document.body.classList.add("has-active-player");
     document.getElementById("player-title").textContent = currentStation.name;
-    document.getElementById("player-subtitle").textContent = (genreLabels[currentStation.genre] || currentStation.genre) + " · پخش زنده";
+    document.getElementById("player-subtitle").textContent = (genreLabels[currentStation.genre] || currentStation.genre) + " · LIVE";
     const art = document.getElementById("player-art");
     art.className = "player-art " + tone(currentStation.genre);
     const fallbackArt = localCoverForStation(currentStation);
@@ -280,7 +286,7 @@
     const favoriteButton = document.getElementById("current-favorite");
     favoriteButton.textContent = favorite ? "♥" : "♡";
     favoriteButton.classList.toggle("active", favorite);
-    favoriteButton.setAttribute("aria-label", favorite ? "حذف از علاقه‌مندی‌ها" : "افزودن به علاقه‌مندی‌ها");
+    favoriteButton.setAttribute("aria-label", favorite ? "Remove from favorites" : "Add to favorites");
     renderStations();
   }
 
@@ -289,8 +295,8 @@
     playerBar.classList.toggle("is-playing", playing);
     const button = document.getElementById("play-button");
     button.textContent = playing ? "Ⅱ" : "▶";
-    button.title = playing ? "مکث" : "پخش";
-    button.setAttribute("aria-label", playing ? "مکث" : "پخش");
+    button.title = playing ? "Pause" : "Play";
+    button.setAttribute("aria-label", playing ? "Pause" : "Play");
     renderStations();
   }
 
@@ -338,7 +344,7 @@
     if (playbackRetryCount < retryDelays.length) {
       const retryNumber = ++playbackRetryCount;
       isLoading = true;
-      streamStatus.textContent = "ارتباط ناپایدار است؛ تلاش مجدد " + faNumber(retryNumber) + " از ۳…";
+      streamStatus.textContent = "Unstable connection. Retry " + formatNumber(retryNumber) + " of 3…";
       updatePlaybackUI();
 
       retryTimer = window.setTimeout(() => {
@@ -351,7 +357,7 @@
         audio.src = station.url;
         audio.load();
         isLoading = true;
-        streamStatus.textContent = "در حال اتصال مجدد به " + station.name + "…";
+        streamStatus.textContent = "Reconnecting to " + station.name + "…";
         watchConnection(station, attempt);
 
         let retryPromise;
@@ -382,10 +388,10 @@
     audio.pause();
     audio.removeAttribute("src");
     audio.load();
-    streamStatus.textContent = reason === "timeout" ? "سرور رادیو پاسخ نداد" : "پخش این ایستگاه ناموفق بود";
+    streamStatus.textContent = reason === "timeout" ? "The radio server did not respond" : "This station could not be played";
     updatePlaybackUI();
     toast(
-      "اتصال به " + station.name + " پس از ۳ تلاش مجدد برقرار نشد. ممکن است منبع اصلی رادیو موقتاً قطع باشد.",
+      "Could not connect to " + station.name + " after three retries. The station source may be temporarily offline.",
       "warn"
     );
   }
@@ -403,9 +409,9 @@
     if (!station) return;
     if (!station.url) {
       failedStationId = station.id;
-      streamStatus.textContent = "پل امن پخش تنظیم نشده";
+      streamStatus.textContent = "Stream bridge is not configured";
       renderStations();
-      toast("آدرس پل امن استریم در radio-config.js تنظیم نشده است.", "warn");
+      toast("The secure stream bridge is missing from radio-config.js.", "warn");
       return;
     }
 
@@ -422,7 +428,7 @@
       playAttemptId++;
       isLoading = false;
       audio.pause();
-      streamStatus.textContent = "پخش متوقف شد";
+      streamStatus.textContent = "Playback paused";
       updatePlaybackUI();
       return;
     }
@@ -451,7 +457,7 @@
     }
 
     isLoading = true;
-    streamStatus.textContent = "در حال اتصال به " + station.name;
+    streamStatus.textContent = "Connecting to " + station.name;
     updatePlaybackUI();
     watchConnection(station, attempt);
 
@@ -468,7 +474,7 @@
       if (!audio.paused) {
         clearConnectionTimer();
         isLoading = false;
-        streamStatus.textContent = "در حال پخش · " + station.name;
+        streamStatus.textContent = "Playing · " + station.name;
         updatePlaybackUI();
       }
     }).catch(error => {
@@ -499,7 +505,7 @@
     playAttemptId++;
     isLoading = false;
     audio.pause();
-    streamStatus.textContent = "پخش متوقف شد";
+    streamStatus.textContent = "Playback paused";
     updatePlaybackUI();
   }
 
@@ -541,7 +547,7 @@
     const button = document.getElementById("menu-button");
     menu.hidden = true;
     button.setAttribute("aria-expanded", "false");
-    button.setAttribute("aria-label", "باز کردن منو");
+    button.setAttribute("aria-label", "Open menu");
   }
 
   function copyText(value) {
@@ -556,14 +562,32 @@
     if (currentStation) toggleFavorite(currentStation.id);
   });
 
-  document.getElementById("volume-slider").addEventListener("input", event => {
-    audio.volume = Number(event.target.value);
-    audio.muted = audio.volume === 0;
-    document.getElementById("mute-button").textContent = audio.muted ? "◌" : "◖";
+  function syncVolumeUI() {
+    const currentVolume = audio.muted ? 0 : audio.volume;
+    volumeSlider.value = String(currentVolume);
+    volumeValue.textContent = Math.round(currentVolume * 100) + "%";
+    muteButton.textContent = currentVolume === 0 ? "🔇" : (currentVolume < 0.5 ? "🔉" : "🔊");
+    muteButton.title = currentVolume === 0 ? "Unmute" : "Mute";
+    muteButton.setAttribute("aria-label", muteButton.title);
+    volumeSlider.setAttribute("aria-valuetext", Math.round(currentVolume * 100) + "%");
+  }
+
+  volumeSlider.addEventListener("input", event => {
+    const nextVolume = Math.max(0, Math.min(1, Number(event.target.value)));
+    audio.volume = nextVolume;
+    audio.muted = nextVolume === 0;
+    if (nextVolume > 0) lastAudibleVolume = nextVolume;
+    syncVolumeUI();
   });
-  document.getElementById("mute-button").addEventListener("click", () => {
-    audio.muted = !audio.muted;
-    document.getElementById("mute-button").textContent = audio.muted ? "◌" : "◖";
+  muteButton.addEventListener("click", () => {
+    if (audio.muted || audio.volume === 0) {
+      audio.muted = false;
+      audio.volume = lastAudibleVolume || 0.5;
+    } else {
+      lastAudibleVolume = audio.volume;
+      audio.muted = true;
+    }
+    syncVolumeUI();
   });
   loadMoreButton.addEventListener("click", () => {
     visibleStationCount += 18;
@@ -608,19 +632,19 @@
     const open = menu.hidden;
     menu.hidden = !open;
     button.setAttribute("aria-expanded", String(open));
-    button.setAttribute("aria-label", open ? "بستن منو" : "باز کردن منو");
+    button.setAttribute("aria-label", open ? "Close menu" : "Open menu");
   });
   document.getElementById("mobile-menu").addEventListener("click", event => {
     if (event.target.closest("a")) closeMobileMenu();
   });
 
   document.getElementById("share-button").addEventListener("click", async () => {
-    const shareData = { title: "Ar Music", text: "رادیو آنلاین Ar Music", url: location.href };
+    const shareData = { title: "Ar Music", text: "Listen live with Ar Music", url: location.href };
     try {
       if (navigator.share) await navigator.share(shareData);
-      else { await copyText(location.href); toast("لینک سایت کپی شد."); }
+      else { await copyText(location.href); toast("Website link copied."); }
     } catch (error) {
-      if (error?.name !== "AbortError") toast("اشتراک‌گذاری در این مرورگر در دسترس نیست.", "warn");
+      if (error?.name !== "AbortError") toast("Sharing is not available in this browser.", "warn");
     }
   });
 
@@ -655,7 +679,7 @@
       if (!audio.paused) playbackRetryCount = 0;
       stablePlaybackTimer = null;
     }, 30000);
-    streamStatus.textContent = currentStation ? "در حال پخش · " + currentStation.name : "در حال پخش";
+    streamStatus.textContent = currentStation ? "Playing · " + currentStation.name : "Playing";
     updatePlaybackUI();
   });
   audio.addEventListener("pause", () => {
@@ -666,16 +690,16 @@
     if (!currentStation || audio.paused) return;
     isLoading = true;
     streamStatus.textContent = hasStartedPlaying
-      ? "در حال دریافت ادامه‌ی صدا…"
-      : "در انتظار دریافت اولین داده‌ی صوتی…";
+      ? "Buffering live audio…"
+      : "Waiting for the audio stream…";
     updatePlaybackUI();
     watchStall(currentStation, playAttemptId);
   });
   audio.addEventListener("stalled", () => {
     if (!currentStation || audio.paused) return;
     streamStatus.textContent = hasStartedPlaying
-      ? "ارتباط با منبع ناپایدار است؛ در حال بررسی…"
-      : "منبع هنوز داده‌ی صوتی نفرستاده؛ در حال بررسی…";
+      ? "Unstable source connection. Checking…"
+      : "The source has not sent audio yet. Checking…";
     watchStall(currentStation, playAttemptId);
   });
   audio.addEventListener("error", () => {
@@ -683,9 +707,11 @@
     failPlayback(currentStation, playAttemptId, "error");
   });
 
-  audio.volume = 0.8;
+  audio.volume = 0.5;
+  audio.muted = false;
+  syncVolumeUI();
   document.getElementById("year").textContent = String(new Date().getFullYear());
-  document.getElementById("total-count").textContent = faNumber(stations.length);
+  document.getElementById("total-count").textContent = formatNumber(stations.length);
   readFavorites();
   saveFavorites();
   renderGenreCounts();
