@@ -808,3 +808,68 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .station-card, .station-art { transition: none !important; }
 }
+
+ 
+/* PHOTO DISPLAY FIX — keep complete artwork visible instead of zoom-cropping it. */
+.station-card {
+  min-height: 120px !important;
+  padding-top: 10px !important;
+  padding-bottom: 10px !important;
+}
+.station-art {
+  background: linear-gradient(110deg,#11091d 0%,#25113c 58%,#0b0714 100%) !important;
+}
+.station-art img {
+  width: 54% !important;
+  height: 100% !important;
+  top: 0 !important;
+  right: 60px !important;
+  left: auto !important;
+  object-fit: contain !important;
+  object-position: right center !important;
+  filter: saturate(1.08) contrast(1.04) drop-shadow(0 3px 8px rgba(0,0,0,.4)) !important;
+  opacity: 1 !important;
+}
+.station-art::after {
+  background: linear-gradient(90deg,
+    rgba(7,3,15,.98) 0%,
+    rgba(13,5,23,.88) 23%,
+    rgba(24,7,38,.44) 48%,
+    rgba(20,5,32,.12) 72%,
+    rgba(8,4,16,.22) 100%) !important;
+}
+.station-identity {
+  inset-inline: 37% 21% !important;
+}
+.station-details {
+  text-shadow: 0 2px 9px rgba(0,0,0,.98), 0 0 18px rgba(0,0,0,.9) !important;
+}
+.station-play {
+  left: 14px !important;
+  max-width: calc(100% - 28px) !important;
+}
+@media (max-width: 760px) {
+  .station-card { min-height: 108px !important; }
+  .station-art img {
+    width: 100% !important;
+    right: 0 !important;
+    object-fit: contain !important;
+    object-position: center center !important;
+  }
+  .station-art::after {
+    background: linear-gradient(90deg,
+      rgba(7,3,15,.96) 0%,
+      rgba(13,5,23,.79) 30%,
+      rgba(24,7,38,.30) 62%,
+      rgba(8,4,16,.20) 100%) !important;
+  }
+  .station-identity { inset-inline: 25% 25% !important; }
+  .station-play {
+    left: 8px !important;
+    min-width: 100px !important;
+    max-width: 100px !important;
+    min-height: 36px !important;
+    padding: 5px 8px !important;
+    font-size: 9px !important;
+  }
+}
