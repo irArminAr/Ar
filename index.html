@@ -3,12 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#090e18">
-  <meta name="description" content="Ar Music؛ پخش زنده ۵۶ ایستگاه رادیویی، جست‌وجو و دسته‌بندی موسیقی بدون نیاز به ثبت‌نام.">
+  <meta name="theme-color" content="#080612">
+  <meta name="description" content="Ar Music؛ پخش زنده ۵۶ ایستگاه رادیویی، با دسته‌بندی و کاور تصویری اختصاصی هر سبک.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Ar Music | رادیو آنلاین">
   <meta property="og:description" content="۵۶ ایستگاه رادیویی؛ رایگان، زنده و بدون ثبت‌نام.">
   <title>Ar Music | رادیو آنلاین</title>
+  <link rel="preconnect" href="https://assets.rjassets.com" crossorigin>
+  <link rel="preconnect" href="https://i1.sndcdn.com" crossorigin>
+  <link rel="preconnect" href="https://images.wondershare.com" crossorigin>
   <link rel="stylesheet" href="./radio.css">
   <script>window.NOVA_RADIO_CONFIG={STREAM_PROXY_BASE:"https://nova-radio-https-stream-bridge-production.up.railway.app"};</script>
   <script defer src="./radio.js"></script>
@@ -16,20 +19,24 @@
 <body>
   <a class="skip-link" href="#stations-section">رفتن به فهرست ایستگاه‌ها</a>
 
-  <header class="site-header">
+  <header class="site-header" id="top">
     <div class="header-inner page-width">
       <a class="brand" href="#top" aria-label="صفحه اصلی Ar Music">
-        <span class="brand-mark" aria-hidden="true">▶</span>
-        <span class="brand-name">Ar Music<small>رادیو آنلاین</small></span>
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48"><path d="M5 25h5l4-11 5 21 5-28 5 28 5-18 4 8h5"/><path d="M10 39h28"/></svg>
+        </span>
+        <span class="brand-name">Ar Music<small>RADIO NETWORK</small></span>
       </a>
 
       <nav class="desktop-nav" aria-label="منوی اصلی">
-        <button class="nav-link active" type="button" data-nav="all">همه ایستگاه‌ها</button>
-        <button class="nav-link" type="button" data-nav="favorites">علاقه‌مندی‌ها <span class="nav-count" id="favorite-count">۰</span></button>
-        <a class="nav-link" href="#categories">دسته‌بندی‌ها</a>
+        <button class="nav-link active" type="button" data-nav="all"><span class="nav-icon">⌂</span>خانه</button>
+        <a class="nav-link" href="#categories"><span class="nav-icon">▦</span>دسته‌بندی‌ها</a>
+        <button class="nav-link" type="button" data-nav="favorites"><span class="nav-icon">♡</span>علاقه‌مندی‌ها <span class="nav-count" id="favorite-count">۰</span></button>
+        <a class="nav-link" href="./about.html"><span class="nav-icon">ⓘ</span>درباره ما</a>
       </nav>
 
       <div class="header-actions">
+        <span class="online-status"><i></i>آنلاین <span class="signal-bars"><b></b><b></b><b></b><b></b></span></span>
         <label class="search-field">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
           <input id="search-input" type="search" placeholder="جست‌وجوی ایستگاه..." autocomplete="off" aria-label="جست‌وجوی ایستگاه">
@@ -38,9 +45,7 @@
         <button class="icon-button" id="share-button" type="button" aria-label="اشتراک‌گذاری سایت" title="اشتراک‌گذاری">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="m8.7 10.6 6.6-4.1M8.7 13.4l6.6 4.1"></path></svg>
         </button>
-        <button class="menu-button" id="menu-button" type="button" aria-label="باز کردن منو" aria-expanded="false" aria-controls="mobile-menu">
-          <span></span><span></span><span></span>
-        </button>
+        <button class="menu-button" id="menu-button" type="button" aria-label="باز کردن منو" aria-expanded="false" aria-controls="mobile-menu"><span></span><span></span><span></span></button>
       </div>
     </div>
 
@@ -48,77 +53,12 @@
       <button class="mobile-nav-link active" type="button" data-nav="all">همه ایستگاه‌ها</button>
       <button class="mobile-nav-link" type="button" data-nav="favorites">علاقه‌مندی‌ها <span id="mobile-favorite-count">۰</span></button>
       <a class="mobile-nav-link" href="#categories">دسته‌بندی‌ها</a>
+      <a class="mobile-nav-link" href="./about.html">درباره ما</a>
     </nav>
   </header>
 
-  <main class="layout page-width" id="top">
-    <aside class="sidebar" id="categories">
-      <section class="sidebar-panel">
-        <div class="sidebar-title">
-          <span class="sidebar-title-icon">≡</span>
-          <div><strong>دسته‌بندی ایستگاه‌ها</strong><small>انتخاب سبک موسیقی</small></div>
-        </div>
-        <div class="filter-chips" id="filter-chips" aria-label="فیلتر بر اساس دسته‌بندی">
-          <button class="side-filter active" type="button" data-filter="All"><span class="filter-symbol">◈</span><span class="filter-name">همه ایستگاه‌ها</span><span class="filter-count" data-count-for="All">۵۶</span></button>
-          <button class="side-filter" type="button" data-filter="Rap &amp; Hip-Hop"><span class="filter-symbol">♬</span><span class="filter-name">رپ و هیپ‌هاپ</span><span class="filter-count" data-count-for="Rap &amp; Hip-Hop">۳۰</span></button>
-          <button class="side-filter" type="button" data-filter="Persian Pop"><span class="filter-symbol">♪</span><span class="filter-name">پاپ فارسی و هیت‌ها</span><span class="filter-count" data-count-for="Persian Pop">۵</span></button>
-          <button class="side-filter" type="button" data-filter="Classics"><span class="filter-symbol">♫</span><span class="filter-name">کلاسیک و نوستالژی</span><span class="filter-count" data-count-for="Classics">۴</span></button>
-          <button class="side-filter" type="button" data-filter="International"><span class="filter-symbol">◎</span><span class="filter-name">موسیقی بین‌الملل</span><span class="filter-count" data-count-for="International">۵</span></button>
-          <button class="side-filter" type="button" data-filter="Chill &amp; Ambient"><span class="filter-symbol">〰</span><span class="filter-name">چیل، امبینت و لوفای</span><span class="filter-count" data-count-for="Chill &amp; Ambient">۵</span></button>
-          <button class="side-filter" type="button" data-filter="Electronic &amp; Dance"><span class="filter-symbol">♫</span><span class="filter-name">الکترونیک و دنس</span><span class="filter-count" data-count-for="Electronic &amp; Dance">۳</span></button>
-          <button class="side-filter" type="button" data-filter="Regional"><span class="filter-symbol">⌘</span><span class="filter-name">موسیقی محلی و منطقه‌ای</span><span class="filter-count" data-count-for="Regional">۴</span></button>
-        </div>
-      </section>
-
-      <section class="sidebar-note">
-        <span class="note-icon">♫</span>
-        <strong>موسیقی، همیشه همراهته</strong>
-        <p>ایستگاهت رو انتخاب کن و مستقیم از همین صفحه گوش بده.</p>
-        <span class="note-foot">رایگان · بدون ثبت‌نام</span>
-      </section>
-    </aside>
-
-    <section class="content-area" id="stations-section" aria-labelledby="page-title">
-      <div class="page-heading">
-        <div>
-          <div class="eyebrow"><span class="live-dot"></span> پخش زنده رادیو</div>
-          <h1 id="page-title">ایستگاه‌های رادیویی</h1>
-          <p>بین ایستگاه‌ها بگرد، سبک موردعلاقه‌ات رو انتخاب کن و گوش بده.</p>
-        </div>
-        <div class="heading-badge">
-          <strong id="total-count">۵۶</strong>
-          <span>ایستگاه فعال</span>
-        </div>
-      </div>
-
-      <div class="list-toolbar">
-        <div>
-          <h2 id="list-title">همه ایستگاه‌ها</h2>
-          <p id="results-count">۵۶ ایستگاه</p>
-        </div>
-        <div class="list-hint"><span class="hint-dot"></span> برای پخش، روی دکمه ▶ بزن</div>
-      </div>
-
-      <div class="stations-grid" id="stations-grid" aria-live="polite"></div>
-      <button class="load-more-button" id="load-more-stations" type="button" hidden>نمایش ایستگاه‌های بیشتر</button>
-
-      <div class="empty-state" id="empty-state" hidden>
-        <span class="empty-icon">⌕</span>
-        <h3>ایستگاهی پیدا نشد</h3>
-        <p>عبارت جست‌وجو یا دسته‌بندی انتخاب‌شده رو تغییر بده.</p>
-        <button class="reset-button" id="clear-filters" type="button">نمایش همه ایستگاه‌ها</button>
-      </div>
-    </section>
-  </main>
-
-  <footer class="site-footer page-width">
-    <a class="footer-brand" href="#top"><span class="footer-mark">▶</span><strong>Ar Music</strong></a>
-    <span>رادیوی آنلاین؛ ساده و همیشه در دسترس</span>
-    <span class="copyright">© <span id="year"></span> Ar Music</span>
-  </footer>
-
-  <section class="player-bar" id="player-bar" aria-label="پخش‌کننده رادیو">
-    <div class="player-inner page-width">
+  <section class="player-bar page-width" id="player-bar" aria-label="پخش‌کننده رادیو">
+    <div class="player-inner">
       <div class="player-now">
         <div class="player-art tone-chill" id="player-art"><span>AR</span></div>
         <div class="player-track-text">
@@ -135,8 +75,8 @@
           <button class="control-button" id="next-button" type="button" title="ایستگاه بعدی" aria-label="ایستگاه بعدی">▶|</button>
         </div>
         <div class="player-live-line">
-          <span class="live-label"><i></i> زنده</span>
-          <div class="player-equalizer" id="player-equalizer" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+          <span class="live-label"><i></i>پخش زنده</span>
+          <div class="player-equalizer" id="player-equalizer" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
           <span class="stream-status" id="stream-status">آماده پخش</span>
         </div>
       </div>
@@ -144,11 +84,76 @@
       <div class="player-extra">
         <button class="volume-button" id="mute-button" type="button" title="بی‌صدا" aria-label="بی‌صدا کردن">◖</button>
         <input id="volume-slider" type="range" min="0" max="1" step="0.01" value="0.8" aria-label="میزان صدا">
-        <button class="copy-button" id="copy-button" type="button" title="کپی لینک استریم" aria-label="کپی لینک استریم">⧉</button>
+        <div class="player-spectrum" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
       </div>
     </div>
     <audio id="radio-audio" preload="none"></audio>
   </section>
+
+  <main class="layout page-width" id="main-content">
+    <aside class="sidebar" id="categories">
+      <section class="sidebar-panel">
+        <div class="sidebar-title">
+          <span class="sidebar-title-icon">▦</span>
+          <div><strong>دسته‌بندی‌ها</strong><small>سبک موردعلاقه‌ات رو انتخاب کن</small></div>
+        </div>
+        <div class="filter-chips" id="filter-chips" aria-label="فیلتر بر اساس دسته‌بندی">
+          <button class="side-filter active" type="button" data-filter="All"><span class="filter-symbol">▦</span><span class="filter-name">همه ایستگاه‌ها</span><span class="filter-count" data-count-for="All">۵۶</span></button>
+          <button class="side-filter" type="button" data-filter="Rap &amp; Hip-Hop"><span class="filter-symbol rap-symbol">🎙</span><span class="filter-name">رپ و هیپ‌هاپ</span><span class="filter-count" data-count-for="Rap &amp; Hip-Hop">۳۰</span></button>
+          <button class="side-filter" type="button" data-filter="Persian Pop"><span class="filter-symbol pop-symbol">🎵</span><span class="filter-name">پاپ فارسی و هیت‌ها</span><span class="filter-count" data-count-for="Persian Pop">۵</span></button>
+          <button class="side-filter" type="button" data-filter="Classics"><span class="filter-symbol classic-symbol">⭐</span><span class="filter-name">کلاسیک و نوستالژی</span><span class="filter-count" data-count-for="Classics">۴</span></button>
+          <button class="side-filter" type="button" data-filter="International"><span class="filter-symbol world-symbol">🌐</span><span class="filter-name">موسیقی بین‌الملل</span><span class="filter-count" data-count-for="International">۵</span></button>
+          <button class="side-filter" type="button" data-filter="Chill &amp; Ambient"><span class="filter-symbol chill-symbol">🍃</span><span class="filter-name">چیل، امبینت و لوفای</span><span class="filter-count" data-count-for="Chill &amp; Ambient">۵</span></button>
+          <button class="side-filter" type="button" data-filter="Electronic &amp; Dance"><span class="filter-symbol electronic-symbol">🎧</span><span class="filter-name">الکترونیک و دنس</span><span class="filter-count" data-count-for="Electronic &amp; Dance">۳</span></button>
+          <button class="side-filter" type="button" data-filter="Regional"><span class="filter-symbol regional-symbol">📍</span><span class="filter-name">موسیقی محلی و منطقه‌ای</span><span class="filter-count" data-count-for="Regional">۴</span></button>
+        </div>
+      </section>
+
+      <section class="sidebar-note" id="music-note">
+        <div class="note-headphones">♫</div>
+        <strong>موسیقی، همیشه همراهته</strong>
+        <p>ایستگاهت رو انتخاب کن و مستقیم از همین صفحه گوش بده.</p>
+        <span class="note-foot"><i></i> رایگان · بدون ثبت‌نام</span>
+      </section>
+    </aside>
+
+    <section class="content-area" id="stations-section" aria-labelledby="page-title">
+      <div class="page-heading">
+        <div>
+          <div class="eyebrow"><span class="live-dot"></span> شبکه رادیویی Ar Music</div>
+          <h1 id="page-title">لیست ایستگاه‌ها</h1>
+          <p>۵۶ ایستگاه، یکجا؛ سبک خودت رو پیدا کن و پخش زنده رو شروع کن.</p>
+        </div>
+        <div class="heading-badge"><strong id="total-count">۵۶</strong><span>ایستگاه رادیویی</span></div>
+      </div>
+
+      <div class="list-toolbar">
+        <div class="list-heading-copy">
+          <span class="toolbar-mark">♫</span>
+          <div><h2 id="list-title">همه ایستگاه‌ها</h2><p id="results-count">۵۶ ایستگاه</p></div>
+        </div>
+        <div class="list-hint"><span class="hint-dot"></span> برای پخش، دکمه‌ی بنفش رو بزن</div>
+      </div>
+
+      <div class="stations-grid" id="stations-grid" aria-live="polite"></div>
+      <button class="load-more-button" id="load-more-stations" type="button" hidden>نمایش ایستگاه‌های بیشتر</button>
+
+      <div class="empty-state" id="empty-state" hidden>
+        <span class="empty-icon">⌕</span><h3>ایستگاهی پیدا نشد</h3>
+        <p>عبارت جست‌وجو یا دسته‌بندی انتخاب‌شده رو تغییر بده.</p>
+        <button class="reset-button" id="clear-filters" type="button">نمایش همه ایستگاه‌ها</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer page-width">
+    <div class="footer-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <a class="footer-brand" href="#top"><span class="footer-mark">♫</span><strong>Ar Music</strong></a>
+    <span class="footer-divider">|</span>
+    <span class="footer-tagline">Music for a better mood <b>♫</b></span>
+    <a class="footer-about-link" href="./about.html">درباره ما</a>
+    <span class="copyright">© <span id="year"></span> Ar Music</span>
+  </footer>
 
   <div class="toast-region" id="toast-region" aria-live="polite"></div>
 </body>
