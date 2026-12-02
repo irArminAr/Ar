@@ -29,7 +29,9 @@ jobs:
       - name: Prepare static sites
         run: |
           mkdir -p _site/novatune _site/assets
-          cp index.html radio.css radio.js radio-config.js _site/\n          cp -R assets/station-art _site/assets/\n          test -s _site/assets/station-art/godpoori.svg
+          cp index.html radio.css radio.js radio-config.js _site/
+          cp -R assets/station-art _site/assets/
+          test -s _site/assets/station-art/godpoori.svg
           test -s _site/radio-config.js
           grep -q 'nova-radio-https-stream-bridge-production.up.railway.app' _site/radio-config.js
           cp novatune/index.html styles.css folders.css config.js app.js app.bundle.gz.b64 _site/novatune/
@@ -46,7 +48,8 @@ jobs:
           test -s _site/radio.js
           test -s _site/radio-config.js
           grep -q 'Ar Music' _site/index.html
-          grep -q 'stations-grid' _site/index.html\n          test $(find _site/assets/station-art -maxdepth 1 -name '*.svg' | wc -l) -eq 56
+          grep -q 'stations-grid' _site/index.html
+          test "$(find _site/assets/station-art -maxdepth 1 -name '*.svg' | wc -l)" -eq 56
       - name: Deploy sites
         id: deployment
         uses: actions/deploy-pages@v4
