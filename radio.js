@@ -223,7 +223,7 @@
     const fallbackArt = localCoverForStation(station);
     const artPath = stationArtUrls[station.mount] || fallbackArt;
     return '<article class="station-card ' + tone(station.genre) + (playing ? ' is-playing' : '') + (failed ? ' is-error' : '') + '" data-id="' + escapeHtml(station.id) + '" style="animation-delay:' + (Math.min(index, 10) * 18) + 'ms">' +
-      '<span class="station-art" aria-hidden="true"><img src="' + escapeHtml(artPath) + '" data-fallback="' + escapeHtml(fallbackArt) + '" alt="" width="840" height="210" loading="lazy" decoding="async" fetchpriority="low" referrerpolicy="no-referrer"></span>' +
+      '<span class="station-art ' + (stationArtUrls[station.mount] ? 'station-art-portrait' : 'station-art-wide') + '" aria-hidden="true"><img src="' + escapeHtml(artPath) + '" data-fallback="' + escapeHtml(fallbackArt) + '" alt="" width="840" height="210" loading="lazy" decoding="async" fetchpriority="low" referrerpolicy="no-referrer"></span>' +
       '<div class="station-identity">' +
         '<span class="station-avatar">' + escapeHtml(initials(station.name)) + '</span>' +
         '<div class="station-details">' +
