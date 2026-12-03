@@ -965,3 +965,59 @@ body.has-active-player{padding-bottom:calc(112px + env(safe-area-inset-bottom))!
     max-width: calc(100% - 145px);
   }
 }
+
+
+/* SINGLE-COLUMN STATION LIST — one full-width radio row per station. */
+.stations-grid {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  grid-auto-flow: row !important;
+  grid-auto-rows: auto;
+  align-items: stretch;
+  width: 100%;
+  gap: 12px !important;
+}
+.stations-grid > .station-card {
+  display: flex;
+  box-sizing: border-box;
+  width: 100% !important;
+  min-width: 0;
+  min-height: 120px !important;
+  padding: 14px 18px !important;
+  border-radius: 15px !important;
+}
+.stations-grid > .station-card .station-identity {
+  min-width: 0;
+  max-width: min(58%, 560px);
+}
+.stations-grid > .station-card .station-details {
+  min-width: 0;
+}
+.stations-grid > .station-card .station-details h3 {
+  overflow-wrap: anywhere;
+}
+.stations-grid > .station-card .station-art img {
+  width: 58% !important;
+  height: 100% !important;
+  right: 68px !important;
+  object-fit: contain !important;
+  object-position: right center !important;
+}
+@media (max-width: 760px) {
+  .stations-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 10px !important;
+  }
+  .stations-grid > .station-card {
+    min-height: 104px !important;
+    padding: 10px 12px !important;
+  }
+  .stations-grid > .station-card .station-identity {
+    max-width: calc(100% - 112px);
+  }
+  .stations-grid > .station-card .station-art img {
+    width: 75% !important;
+    right: 48px !important;
+    object-fit: contain !important;
+  }
+}
