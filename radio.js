@@ -234,7 +234,7 @@
       '</div>' +
       '<div class="station-actions">' +
         '<button class="station-favorite' + (favorite ? ' active' : '') + '" type="button" data-action="favorite" data-id="' + escapeHtml(station.id) + '" aria-label="' + (favorite ? 'Remove from favorites' : 'Add to favorites') + '" title="' + (favorite ? 'Remove from favorites' : 'Add to favorites') + '">' + (favorite ? '♥' : '♡') + '</button>' +
-        '<button class="station-play" type="button" data-action="play" data-id="' + escapeHtml(station.id) + '" aria-label="Play ' + title + '" title="Play ' + title + '">' + (playing && !audio.paused ? 'Ⅱ' : '▶') + '</button>' +
+        '<button class="station-play" type="button" data-action="play" data-id="' + escapeHtml(station.id) + '" aria-label="Play ' + title + '" title="Play ' + title + '">' + (playing && !audio.paused ? 'Ⅱ PAUSE' : '▶ PLAY') + '</button>' +
       '</div>' +
     '</article>';
   }
