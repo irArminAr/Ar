@@ -1423,3 +1423,12 @@ body.has-active-player{padding-bottom:28px!important}.player-bar.has-station~.si
  .station-identity{left:98px!important;right:45px!important}.station-play{min-width:78px!important;max-width:82px!important;left:7px!important}
 }
 @media(prefers-reduced-motion:reduce){.player-bar,.station-card{transition:none!important;animation:none!important}}
+
+/* Persian script uses Vazirmatn; English keeps the existing site typeface. */
+body { font-family: Inter, "Vazirmatn", "Segoe UI", Tahoma, Arial, sans-serif; }
+:lang(fa), :lang(fa) *, [lang="fa"], [lang="fa"] *, [dir="rtl"], [dir="rtl"] *, [data-persian="true"] {
+  font-family: "Vazirmatn", Tahoma, "Segoe UI", sans-serif !important;
+  font-variant-caps: normal;
+  letter-spacing: 0;
+  line-height: 1.8;
+}

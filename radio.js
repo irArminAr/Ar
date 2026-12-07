@@ -216,9 +216,6 @@
     const playing = currentStation && currentStation.id === station.id;
     const favorite = favorites.has(station.id);
     const failed = failedStationId === station.id;
-    const status = playing
-      ? (isLoading ? "Connecting" : (!audio.paused ? "Playing" : (failed ? "Source unavailable" : "Ready")))
-      : "LIVE RADIO";
     const title = escapeHtml(station.name);
     const fallbackArt = localCoverForStation(station);
     const artPath = stationArtUrls[station.mount] || fallbackArt;
@@ -227,9 +224,7 @@
       '<div class="station-identity">' +
         '<span class="station-avatar">' + escapeHtml(initials(station.name)) + '</span>' +
         '<div class="station-details">' +
-          '<span class="station-category">' + escapeHtml(genreLabels[station.genre] || station.genre) + '</span>' +
           '<h3 title="' + title + '">' + title + '</h3>' +
-          '<span class="station-status"><i></i>' + status + '</span>' +
         '</div>' +
       '</div>' +
       '<div class="station-actions">' +
