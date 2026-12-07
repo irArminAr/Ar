@@ -7,6 +7,8 @@ on:
       - "index.html"
       - "about.html"
       - "about.css"
+      - "robots.txt"
+      - "sitemap.xml"
       - "PHOTO-CREDITS.txt"
       - "radio.css"
       - "radio.js"
@@ -34,6 +36,7 @@ jobs:
           1. Open File Manager and enter htdocs.
           2. Upload these files and folders into htdocs:
              - index.html
+             - robots.txt and sitemap.xml
              - about.html and about.css
              - radio.css, radio.js, radio-config.js
              - PHOTO-CREDITS.txt
@@ -49,8 +52,10 @@ jobs:
           EOF
       - name: Create upload ZIP
         run: |
-          zip -r -9 Ar-Music-InfinityFree.zip index.html about.html about.css radio.css radio.js radio-config.js PHOTO-CREDITS.txt assets/station-covers assets/station-art UPLOAD-INSTRUCTIONS.txt
+          zip -r -9 Ar-Music-InfinityFree.zip index.html about.html about.css radio.css radio.js radio-config.js robots.txt sitemap.xml PHOTO-CREDITS.txt assets/station-covers assets/station-art UPLOAD-INSTRUCTIONS.txt
           unzip -l Ar-Music-InfinityFree.zip
+          unzip -p Ar-Music-InfinityFree.zip robots.txt | grep -q 'Sitemap:'
+          unzip -p Ar-Music-InfinityFree.zip sitemap.xml | grep -q 'https://irarminar.github.io/Ar/'
           test "$(unzip -Z1 Ar-Music-InfinityFree.zip | grep -c '^assets/station-covers/.*\.webp$')" -eq 8
           test "$(unzip -Z1 Ar-Music-InfinityFree.zip | grep -c '^assets/station-art/.*\.svg$')" -eq 56
       - name: Upload ZIP artifact
