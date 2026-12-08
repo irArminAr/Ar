@@ -1,11 +1,14 @@
 (() => {
   "use strict";
 
-  const STREAM_PROXY_BASE = String(window.NOVA_RADIO_CONFIG?.STREAM_PROXY_BASE || "").trim().replace(/\/+$/, "");
-  // Only the HTTPS bridge is exposed to the browser; the origin server remains upstream.
-  const streamUrlFor = mount => STREAM_PROXY_BASE
-    ? STREAM_PROXY_BASE + "/" + encodeURIComponent(mount)
-    : null;
+  const configuredStreamBases = Array.isArray(window.NOVA_RADIO_CONFIG?.STREAM_PROXY_BASES)
+    ? window.NOVA_RADIO_CONFIG.STREAM_PROXY_BASES
+    : [window.NOVA_RADIO_CONFIG?.STREAM_PROXY_BASE || ""];
+  const streamProxyBases = [...new Set(configuredStreamBases
+    .map(value => String(value || "").trim().replace(/\/+$/, ""))
+    .filter(Boolean))];
+  const streamUrlsFor = mount => streamProxyBases.map(base => base + "/" + encodeURIComponent(mount));
+  const activeStreamUrl = station => station.urls?.[station.streamUrlIndex || 0] || station.url;
 
   const rows = [
     ["8D","8D.mp3","Chill & Ambient"],
@@ -66,14 +69,14 @@
     ["Yas","yas.mp3","Rap & Hip-Hop"]
   ];
 
-  const stations = rows.map((row, index) => ({
-    id: row[1],
-    name: row[0],
-    mount: row[1],
-    genre: row[2],
-    url: streamUrlFor(row[1]),
-    number: String(index + 1).padStart(2, "0")
-  }));
+  const stations = rows.map((row, index) => {
+    const urls = streamUrlsFor(row[1]);
+    return {
+      id: row[1], name: row[0], mount: row[1], genre: row[2],
+      urls, url: urls[0] || null, streamUrlIndex: 0,
+      number: String(index + 1).padStart(2, "0")
+    };
+  });
 
   const genreStyles = {
     "Rap & Hip-Hop": "tone-rap",
@@ -153,7 +156,14 @@
   const muteButton = document.getElementById("mute-button");
   const favorites = new Set();
   let currentStation = null;
-  let activeFilter = "All";
+  const categoryBySlug = {
+    "rap-hip-hop": "Rap & Hip-Hop", "persian-pop": "Persian Pop",
+    "classics": "Classics", "international": "International",
+    "chill-ambient": "Chill & Ambient", "electronic-dance": "Electronic & Dance",
+    "regional": "Regional"
+  };
+  const requestedGenre = new URLSearchParams(window.location.search).get("genre");
+  let activeFilter = categoryBySlug[requestedGenre] || "All";
   let activeView = "all";
   let searchTerm = "";
   let isLoading = false;
@@ -335,6 +345,31 @@
     clearStallTimer();
     if (retryTimer !== null) return;
 
+    const availableUrls = station.urls || [station.url].filter(Boolean);
+    const currentUrlIndex = station.streamUrlIndex || 0;
+    if (availableUrls.length > currentUrlIndex + 1) {
+      station.streamUrlIndex = currentUrlIndex + 1;
+      playbackRetryCount = 0;
+      isLoading = true;
+      streamStatus.textContent = "Switching to backup stream…";
+      updatePlaybackUI();
+      retryTimer = window.setTimeout(() => {
+        retryTimer = null;
+        if (attempt !== playAttemptId || !currentStation || currentStation.id !== station.id) return;
+        hasStartedPlaying = false;
+        audio.pause();
+        audio.src = activeStreamUrl(station);
+        audio.load();
+        isLoading = true;
+        watchConnection(station, attempt);
+        Promise.resolve(audio.play()).catch(error => {
+          if (attempt !== playAttemptId || !currentStation || currentStation.id !== station.id) return;
+          if (error?.name === "AbortError") return;
+          failPlayback(station, attempt, "error");
+        });
+      }, 350);
+      return;
+    }
     const retryDelays = [1200, 3000, 6000];
     if (playbackRetryCount < retryDelays.length) {
       const retryNumber = ++playbackRetryCount;
@@ -349,7 +384,7 @@
         hasStartedPlaying = false;
         clearStallTimer();
         audio.pause();
-        audio.src = station.url;
+        audio.src = activeStreamUrl(station);
         audio.load();
         isLoading = true;
         streamStatus.textContent = "Reconnecting to " + station.name + "…";
@@ -438,13 +473,15 @@
     }
     const attempt = ++playAttemptId;
     const changed = !currentStation || currentStation.id !== station.id;
+    if (changed || audio.paused) station.streamUrlIndex = 0;
     currentStation = station;
     failedStationId = null;
     clearConnectionTimer();
 
-    if (changed) {
+    const selectedUrl = activeStreamUrl(station);
+    if (changed || audio.src !== selectedUrl) {
       audio.pause();
-      audio.src = station.url;
+      audio.src = selectedUrl;
       audio.load();
       updatePlayer();
     } else {
