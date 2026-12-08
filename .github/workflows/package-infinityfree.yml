@@ -72,15 +72,3 @@ jobs:
           path: Ar-Music-InfinityFree.zip
           if-no-files-found: error
           retention-days: 7
-)" -eq 8
-          unzip -p Ar-Music-InfinityFree.zip radio-config.js | grep -q 'stream.ar-music.co.je'
-          unzip -p Ar-Music-InfinityFree.zip sitemap.xml | grep -q 'https://irarminar.github.io/Ar/'
-          test "$(unzip -Z1 Ar-Music-InfinityFree.zip | grep -c '^assets/station-covers/.*\.webp$')" -eq 8
-          test "$(unzip -Z1 Ar-Music-InfinityFree.zip | grep -c '^assets/station-art/.*\.svg$')" -eq 56
-      - name: Upload ZIP artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: Ar-Music-InfinityFree
-          path: Ar-Music-InfinityFree.zip
-          if-no-files-found: error
-          retention-days: 7
