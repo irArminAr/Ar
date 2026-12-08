@@ -60,7 +60,8 @@ jobs:
           zip -r -9 Ar-Music-InfinityFree.zip index.html about.html about.css fa.html seo.css genres radio.css radio.js radio-config.js robots.txt sitemap.xml PHOTO-CREDITS.txt assets/station-covers assets/station-art UPLOAD-INSTRUCTIONS.txt
           unzip -l Ar-Music-InfinityFree.zip
           unzip -p Ar-Music-InfinityFree.zip robots.txt | grep -q 'Sitemap:'
-          test "$(unzip -Z1 Ar-Music-InfinityFree.zip | grep -c '^genres/.*\.html
+          test "$(unzip -Z1 Ar-Music-InfinityFree.zip | grep -c '^genres/.*\.html$')" -eq 8
+          unzip -p Ar-Music-InfinityFree.zip radio-config.js | grep -q 'stream.ar-music.co.je'
           unzip -p Ar-Music-InfinityFree.zip sitemap.xml | grep -q 'https://irarminar.github.io/Ar/'
           test "$(unzip -Z1 Ar-Music-InfinityFree.zip | grep -c '^assets/station-covers/.*\.webp$')" -eq 8
           test "$(unzip -Z1 Ar-Music-InfinityFree.zip | grep -c '^assets/station-art/.*\.svg$')" -eq 56
