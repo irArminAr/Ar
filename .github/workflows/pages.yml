@@ -28,13 +28,18 @@ jobs:
           enablement: true
       - name: Prepare static sites
         run: |
-          mkdir -p _site/novatune _site/assets
-          cp index.html about.html about.css radio.css radio.js radio-config.js PHOTO-CREDITS.txt robots.txt sitemap.xml google5f14ea0752bff771.html _site/
+          mkdir -p _site/novatune _site/assets _site/genres
+          cp index.html about.html about.css radio.css radio.js radio-config.js seo.css fa.html PHOTO-CREDITS.txt robots.txt sitemap.xml google5f14ea0752bff771.html _site/
+          cp genres/index.html genres/rap-hip-hop.html genres/persian-pop.html genres/classics.html genres/international.html genres/chill-ambient.html genres/electronic-dance.html genres/regional.html _site/genres/
           cp -R assets/station-art _site/assets/
           cp -R assets/station-covers _site/assets/
           test -s _site/assets/station-covers/dj-stage.webp
           test -s _site/about.html
           test -s _site/about.css
+          test -s _site/seo.css
+          test -s _site/fa.html
+          test -s _site/genres/index.html
+          test "$(find _site/genres -maxdepth 1 -name '*.html' | wc -l)" -eq 8
           test -s _site/robots.txt
           test -s _site/sitemap.xml
           test -s _site/google5f14ea0752bff771.html
@@ -44,6 +49,7 @@ jobs:
           grep -q 'rel="canonical"' _site/index.html
           grep -q 'application/ld+json' _site/index.html
           test -s _site/radio-config.js
+          grep -q 'stream.ar-music.co.je' _site/radio-config.js
           grep -q 'nova-radio-https-stream-bridge-production.up.railway.app' _site/radio-config.js
           cp novatune/index.html styles.css folders.css config.js app.js app.bundle.gz.b64 _site/novatune/
           touch _site/.nojekyll
@@ -60,6 +66,10 @@ jobs:
           test -s _site/radio-config.js
           test -s _site/about.html
           test -s _site/about.css
+          test -s _site/seo.css
+          test -s _site/fa.html
+          test -s _site/genres/index.html
+          test "$(find _site/genres -maxdepth 1 -name '*.html' | wc -l)" -eq 8
           test -s _site/robots.txt
           test -s _site/sitemap.xml
           test -s _site/google5f14ea0752bff771.html
